@@ -54,6 +54,10 @@ $router->get('settings', ['\FluentAuth\App\Http\Controllers\SettingsController',
      */
     ->get('two-fa/users', ['\FluentAuth\App\Http\Controllers\TwoFaController', 'getUsers'], $userPermissions)
     ->post('two-fa/users/{id}/reset', ['\FluentAuth\App\Http\Controllers\TwoFaController', 'resetUser'], $userPermissions)
+    /* Application passwords across users: a list of people too, so the same capability. */
+    ->get('app-passwords', ['\FluentAuth\App\Http\Controllers\AppPasswordsController', 'index'], $userPermissions)
+    ->post('app-passwords/revoke', ['\FluentAuth\App\Http\Controllers\AppPasswordsController', 'revoke'], $userPermissions)
+    ->post('app-passwords/revoke-unused', ['\FluentAuth\App\Http\Controllers\AppPasswordsController', 'revokeUnused'], $userPermissions)
     /*
      * Encryption of the authenticator secrets. Two calls to switch on rather than one,
      * because the key lives in wp-config.php and this request cannot see a line added to
@@ -65,6 +69,10 @@ $router->get('settings', ['\FluentAuth\App\Http\Controllers\SettingsController',
     ->post('two-fa/encryption/disable', ['\FluentAuth\App\Http\Controllers\TwoFaEncryptionController', 'disable'], $networkPermissions)
     ->post('two-fa/encryption/rekey', ['\FluentAuth\App\Http\Controllers\TwoFaEncryptionController', 'rekey'], $networkPermissions)
     ->get('auth-logs', ['\FluentAuth\App\Http\Controllers\LogsController', 'getLogs'], $permissions)
+    /* The About screen. Installing checks install_plugins and activate_plugins in the service, as WordPress's own screen does. */
+    ->get('about', ['\FluentAuth\App\Http\Controllers\AboutController', 'index'], $permissions)
+    ->get('about/contributors', ['\FluentAuth\App\Http\Controllers\AboutController', 'contributors'], $permissions)
+    ->post('about/install-plugin', ['\FluentAuth\App\Http\Controllers\AboutController', 'installPlugin'], $permissions)
     ->get('dashboard', ['\FluentAuth\App\Http\Controllers\DashboardController', 'getDashboard'], $permissions)
     /*
      * Superseded, and unreachable from this plugin's own screens: nothing calls it. The

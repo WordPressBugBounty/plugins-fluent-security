@@ -58,7 +58,7 @@ class SystemEmailService
                 ],
                 'additional_smartcodes' => [
                     '##user.confirm_email_change_url##' => __('Confirm Email Change URL', 'fluent-security'),
-                    '{{new_changing_email_id}}'         => __('New Email Address', 'fluent-security'),
+                    '{{user.new_changing_email_id}}'    => __('New Email Address', 'fluent-security'),
                 ]
             ],
             'email_change_notification_after_confimation' => [
@@ -103,6 +103,21 @@ class SystemEmailService
                 'required_smartcodes'   => [],
                 'additional_smartcodes' => [
                     '##user.profile_edit_url##' => __('User Profile Edit URL', 'fluent-security'),
+                ]
+            ],
+            'signup_verification_to_user'                => [
+                'name'                  => 'signup_verification_to_user',
+                'title'                 => __('Signup Verification Code Email', 'fluent-security'),
+                'description'           => __('Sent before an account is created to verify the email address entered on the signup form.', 'fluent-security'),
+                'recipient'             => 'user',
+                'hook'                  => 'fluent_auth/signup_verification_email_body',
+                'required_smartcodes'   => ['signup.verification_code'],
+                'additional_smartcodes' => [
+                    '##signup.verification_code##' => __('Verification Code', 'fluent-security'),
+                    '{{signup.first_name}}'        => __('First Name', 'fluent-security'),
+                    '{{signup.last_name}}'         => __('Last Name', 'fluent-security'),
+                    '{{signup.email}}'             => __('Email', 'fluent-security'),
+                    '{{signup.username}}'          => __('Username', 'fluent-security'),
                 ]
             ],
             'two_fa_email_to_user'                        => [
@@ -245,7 +260,8 @@ class SystemEmailService
             'fluent_auth_welcome_email_to_user'           => [
                 'status' => 'system',
                 'email'  => [
-                    'subject' => 'Welcome to {{site.name}} - Your Account is Ready',
+                    /* translators: %s: site name placeholder */
+                    'subject' => sprintf(__('Welcome to %s - your account is ready', 'fluent-security'), '{{site.name}}'),
                     'body'    => self::getDefaultEmailBody('fluent_auth_welcome_email_to_user'),
                 ]
             ],
@@ -254,6 +270,14 @@ class SystemEmailService
                 'email'  => [
                     'subject' => '[{{site.name}}] Password Changed',
                     'body'    => self::getDefaultEmailBody('password_change_to_admin'),
+                ]
+            ],
+            'signup_verification_to_user'                => [
+                'status' => 'system',
+                'email'  => [
+                    // translators: %s: Site Name placeholder.
+                    'subject' => sprintf(__('Your registration verification code for %s', 'fluent-security'), '{{site.name}}'),
+                    'body'    => self::getDefaultEmailBody('signup_verification_to_user'),
                 ]
             ],
             'two_fa_email_to_user'                        => [
@@ -275,6 +299,18 @@ class SystemEmailService
 
     public static function getDefaultEmailBody($type = '')
     {
+        if ($type === 'signup_verification_to_user') {
+            // Use the same wording as the built-in signup verification message.
+            /* translators: %s: First Name placeholder. */
+            $greeting = sprintf(__('Hello %s,', 'fluent-security'), '{{signup.first_name}}');
+            /* translators: %s: Verification code placeholder. */
+            $code = sprintf(__('Verification Code: %s', 'fluent-security'), '{{signup.verification_code}}');
+            return '<p>' . $greeting . '</p>' .
+                '<p>' . __('Thanks for signing up. Enter the code below on the registration page to finish setting up your account.', 'fluent-security') . '</p>' .
+                '<p><b>' . $code . '</b></p>' .
+                '<p>' . __('The code works for 10 minutes. If you did not ask for it, you can ignore this email.', 'fluent-security') . '</p>';
+        }
+
         if ($type == 'user_registration_to_user') {
             ob_start();
             ?>
@@ -432,26 +468,29 @@ class SystemEmailService
             <?php
             return ob_get_clean();
         } else if ($type == 'fluent_auth_welcome_email_to_user') {
-            ob_start();
-            ?>
-            <p>Hello {{user.display_name}},</p>
-            <p>Thank you for signing up! Your account has been successfully created and is now ready to use. We're
-                excited to have you join us and look forward to giving you a great experience on our website.</p>
-            <p><strong>Your Account Details:</strong></p>
-            <blockquote>
-                <p>Your Login Email: {{user.user_email}}</p>
-                <p>Your Login Password: <em>password you used during signup</em></p>
-                <p>Login URL: {{site.login_url}}</p>
-            </blockquote>
-            <p>&nbsp;</p>
-            <p class="align-center" style="text-align: center;" align="center"><a
-                    style="color: #ffffff; background-color: #0072ff; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: bold; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;"
-                    href="##site.url##">Visit the Website</a></p>
-            <p>&nbsp;</p>
-            <p>If you have any questions or need assistance, please don't hesitate to contact us.</p>
-            <p>Best regards,<br/>All at {{site.name}}<br/>{{site.url}}</p>
-            <?php
-            return ob_get_clean();
+            /*
+             * Translated, unlike the other defaults: this one is sent without the owner
+             * choosing it, when a FluentAuth sign-up's set-password email is held back.
+             */
+            $button = 'color: #ffffff; background-color: #0072ff; font-size: 16px; border-radius: 5px; text-decoration: none; font-weight: bold; font-style: normal; padding: 0.8rem 1rem; border-color: #0072ff;';
+
+            /* translators: %s: the new user's display name placeholder */
+            return '<p>' . sprintf(esc_html__('Hello %s,', 'fluent-security'), '{{user.display_name}}') . '</p>' .
+                '<p>' . esc_html__('Thank you for signing up. Your account is ready to use.', 'fluent-security') . '</p>' .
+                '<p><strong>' . esc_html__('Your account details:', 'fluent-security') . '</strong></p>' .
+                '<blockquote>' .
+                /* translators: %s: the new user's email address placeholder */
+                '<p>' . sprintf(esc_html__('Login email: %s', 'fluent-security'), '{{user.user_email}}') . '</p>' .
+                /* translators: %s: the login page address placeholder */
+                '<p>' . sprintf(esc_html__('Login URL: %s', 'fluent-security'), '{{site.login_url}}') . '</p>' .
+                '</blockquote>' .
+                '<p>&nbsp;</p>' .
+                '<p class="align-center" style="text-align: center;" align="center"><a style="' . $button . '" href="##site.url##">' . esc_html__('Visit the website', 'fluent-security') . '</a></p>' .
+                '<p>&nbsp;</p>' .
+                '<p>' . esc_html__('If you have any questions, please contact us.', 'fluent-security') . '</p>' .
+                '<p>' . esc_html__('Best regards,', 'fluent-security') . '<br/>' .
+                /* translators: %s: site name placeholder */
+                sprintf(esc_html__('All at %s', 'fluent-security'), '{{site.name}}') . '<br/>{{site.url}}</p>';
         } else if ($type == 'two_fa_email_to_user') {
             ob_start();
             ?>
@@ -535,6 +574,22 @@ class SystemEmailService
         }
 
         return $headers;
+    }
+
+    /** Render signup values without looking up a user who does not exist yet. */
+    public static function parseSignupEmail($template, $formData, $code, $html = false)
+    {
+        $replaces = [];
+        foreach (['first_name', 'last_name', 'email', 'username', 'verification_code'] as $key) {
+            $value = $key === 'verification_code' ? $code : Arr::get($formData, $key, '');
+            $value = is_scalar($value) ? sanitize_text_field(wp_unslash((string)$value)) : '';
+            $value = $html ? esc_html($value) : $value;
+            $replaces['{{signup.' . $key . '}}'] = $value;
+            $replaces['##signup.' . $key . '##'] = $value;
+        }
+
+        // Parse site/account tokens first: signup input must never become a smartcode.
+        return strtr((new SmartCodeParser())->parse($template, null), $replaces);
     }
 
     public static function withHtmlTemplate($body, $footer = null, $wpUser = null)

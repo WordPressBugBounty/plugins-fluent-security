@@ -6,6 +6,7 @@ use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
+use FluentAuth\App\Services\BuiltInEmails;
 use FluentAuth\App\Services\SystemEmailService;
 use FluentAuth\App\Services\TwoFa\AuthFactor;
 
@@ -79,7 +80,7 @@ class MagicLoginHandler
 
                 <div class="fls_magic_login_btn">
                     <button class="fls_magic_show_btn magic_btn_secondary button button-primary button-large">
-                        <?php esc_html_e('Login Via Magic URL', 'fluent-security'); ?>
+                        <?php esc_html_e('Email me a login link', 'fluent-security'); ?>
                     </button>
                 </div>
             </div>
@@ -236,13 +237,10 @@ class MagicLoginHandler
              */
             $this->recordMagicProbe();
 
-            if ($user) {
-                $error_message = apply_filters(
-                    'fluent_auth/magic_login_error_message',
-                    __('Your account cannot use sign-in links. Please use the normal login form.', 'fluent-security'),
-                    $user
-                );
+            // Silent by default for a restricted account too: saying no names it, and names its role.
+            $error_message = $user ? (string)apply_filters('fluent_auth/magic_login_error_message', '', $user) : '';
 
+            if ($error_message) {
                 wp_send_json(array(
                     'message' => $error_message
                 ), 422);
@@ -269,50 +267,7 @@ class MagicLoginHandler
 
         $emailData = $this->getCustomizedEmailSubjectBody($user, $loginUrl);
         if (empty($emailData['subject']) || empty($emailData['body'])) {
-            /* translators: %s: Site Name  */
-            $emailSubject = sprintf(__('Sign in to %s', 'fluent-security'), get_bloginfo('name'));
-
-            $emailLines = [
-                /* translators: %s: user's display name  */
-                sprintf(__('Hello %s,', 'fluent-security'), $user->display_name),
-                /* translators: %s: Site Name  */
-                sprintf(__('Click the link below to sign in to your %s account', 'fluent-security'), get_bloginfo('name')),
-                /* translators: %d: Minute  */
-                sprintf(__('This link will expire in %d minutes and can only be used once.', 'fluent-security'), $validity)
-            ];
-
-            $callToAction = [
-                /* translators: %s: Site Name  */
-                'btn_text' => sprintf(__('Sign in to %s', 'fluent-security'), get_bloginfo('name')),
-                'url'      => $loginUrl
-            ];
-
-            $footerLines = [
-                __('If the button above does not work, paste this link into your web browser:', 'fluent-security'),
-                esc_url($loginUrl),
-                ' ',
-                __('If you did not make this request, you can safely ignore this email.', 'fluent-security')
-            ];
-
-            $emailBody = '';
-            $emailBody .= Helper::loadView('magic_login.header', [
-                'pre_header' => $emailSubject
-            ]);
-
-            $emailBody .= Helper::loadView('magic_login.line_block', [
-                'lines' => $emailLines
-            ]);
-
-            $emailBody .= Helper::loadView('magic_login.call_to_action', $callToAction);
-
-            $emailBody .= Helper::loadView('magic_login.line_block', [
-                'lines' => $footerLines
-            ]);
-
-            $emailBody .= Helper::loadView('magic_login.footer', []);
-
-            $emailData['subject'] = $emailSubject;
-            $emailData['body'] = $emailBody;
+            $emailData = BuiltInEmails::magicLink($user, $loginUrl, $validity);
         }
 
         $result = \wp_mail(
@@ -708,15 +663,32 @@ class MagicLoginHandler
         add_filter('wordfence_ls_require_captcha', $noCaptcha);
         add_filter('authenticate', array($this, 'allowProgrammaticLogin'), 10, 3);    // hook in earlier than other callbacks to short-circuit them
 
+        $remember = SessionLengthHandler::rememberByDefault();
+
+        // A 2FA challenge raised inside wp_signon() reads the choice from the request.
+        $hadRemember = array_key_exists('rememberme', $_REQUEST);
+        $previousRemember = $hadRemember ? $_REQUEST['rememberme'] : null;
+        unset($_REQUEST['rememberme']);
+        if ($remember) {
+            $_REQUEST['rememberme'] = '1';
+        }
+
         try {
             $user = wp_signon(array(
                     'user_login'    => $user->user_login,
-                    'user_password' => ''
+                    'user_password' => '',
+                    'remember'      => $remember
                 )
             );
         } finally {
             remove_filter('authenticate', array($this, 'allowProgrammaticLogin'), 10);
             remove_filter('wordfence_ls_require_captcha', $noCaptcha);
+
+            if ($hadRemember) {
+                $_REQUEST['rememberme'] = $previousRemember;
+            } else {
+                unset($_REQUEST['rememberme']);
+            }
         }
 
         Helper::setTokenVerifiedLogin(false);
@@ -777,7 +749,10 @@ class MagicLoginHandler
 
     private function getLoginRedirect($user)
     {
-        $requested_redirect_to = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) ? esc_url_raw(wp_unslash($_REQUEST['redirect_to'])) : site_url();
+        $requested_redirect_to = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) ? esc_url_raw(wp_unslash($_REQUEST['redirect_to'])) : '';
+        if (!$requested_redirect_to) {
+            $requested_redirect_to = (new CustomAuthHandler())->getDefaultLoginRedirectUrl($user) ?: site_url();
+        }
         return apply_filters('login_redirect', $requested_redirect_to, $requested_redirect_to, $user);
     }
 

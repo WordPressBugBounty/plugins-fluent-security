@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.3
-Stable tag: 3.1.1
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ You get two-factor authentication, passkeys, social login, magic login links, lo
 
 - Two-Factor Authentication (email, authenticator app and passkeys)
 - Passkey sign-in with Touch ID, Windows Hello, a security key or a password manager
-- Social Login with Google, GitHub and Facebook
+- Social Login with Google, GitHub, Facebook and LinkedIn
 - Google One Tap Login
 - Magic Login links by email, with no password
 - Limit Login Attempts and block brute force attacks
@@ -45,11 +45,9 @@ Ask for a second step after the password. Three ways to do it, and you choose wh
 - **Authenticator app.** Google Authenticator, Authy, 1Password or any other TOTP app. FluentAuth draws the QR code on your own server, so the secret never leaves your site.
 - **Passkeys.** Touch ID, Face ID, Windows Hello, a hardware security key or a password manager. The browser ties the passkey to your domain, so it cannot be used on a fake copy of your login page.
 
-You can let a role set up a second factor or require it, and you choose how strong a required one has to be: a device factor only, meaning a passkey or an authenticator app, or any of the three. Anyone who must have one sets it up while they sign in, before a session is created for them, so the requirement cannot be walked past.
+Let a role set up a second factor, or require one, and choose how strong it must be: a passkey or authenticator app only, or any of the three. A required factor is set up during sign-in, before a session exists, so nobody can skip it.
 
-An authenticator app also hands out ten single use recovery codes, and passkey users can fall back on those too. Everyone manages their own second factor from their WordPress profile screen, and an admin screen lists who has enrolled, what each person registered, and lets you reset anyone locked out.
-
-Authenticator secrets can be encrypted in your database with a key you keep in wp-config.php, so reading the database gets an attacker nothing.
+Authenticator users get ten single use recovery codes. Everyone manages their own factors from their profile, and an admin screen shows who has enrolled and resets anyone locked out. Authenticator secrets can be encrypted with a key kept in wp-config.php.
 
 = Passkey Login =
 
@@ -64,6 +62,7 @@ Let people sign in with the accounts they already have.
 - Login with Google
 - Login with GitHub
 - Login with Facebook
+- Login with LinkedIn
 - Google One Tap Login
 
 Turn on the providers you want, paste the keys, and the buttons appear on your login and register forms. You can also stop social sign ups when registration is closed on your site.
@@ -140,7 +139,7 @@ Set your own logo, colours, background and form style on the WordPress login pag
 
 = Custom WordPress System Emails =
 
-WordPress sends a lot of plain default emails. FluentAuth lets you rewrite them with your own wording and branding, and gives you one template design they all share. You can also turn off the admin notification that fires every time a new user signs up.
+WordPress sends a lot of plain default emails. FluentAuth shows you what each one says, lets you rewrite it with your own wording and branding, and gives you one template design they all share. You can also turn off the admin notification that fires every time a new user signs up.
 
 = Core Security Hardening =
 
@@ -148,6 +147,7 @@ Turn off the parts of WordPress your site does not use.
 
 - Disable XML-RPC
 - Disable application passwords and remote app login
+- See every application password on your site, who it belongs to and when it was last used, and revoke the ones nobody uses
 - Stop user listings being read through the REST API
 - Restrict /wp-admin for low level roles
 - Hide the admin bar for the roles you choose
@@ -160,10 +160,6 @@ Use one site as the login provider for your other sites. Users sign in once on t
 
 A short setup wizard runs the first time you open FluentAuth. It asks a handful of questions, shows you what each answer changes, and turns on a sensible set of options. Skip it and nothing is written, and every answer is an ordinary setting you can change later.
 
-= Built to Be Fast =
-
-FluentAuth is one plugin doing the work of several, written to stay out of the way. The admin area is a single page Vue 3 app over the REST API, logs live in custom database tables, and no scanning agent sits in front of every request on your site.
-
 = For Developers =
 
 Another plugin can put its own login screen on FluentAuth's flows. It registers with the LoginBridge service, and from then on its custom form gets the attempt limits, the IP rules and the two-factor challenge, including an inline second step on a custom AJAX action. There are filters through the whole auth flow, and the site owner's settings always win over what an adopting plugin asks for.
@@ -174,14 +170,17 @@ Nothing below leaves your site unless you turn that feature on.
 
 * **File scanning** compares your files against the official copies, so it fetches them from WordPress.org (`api.wordpress.org`, `downloads.wordpress.org`, `plugins.svn.wordpress.org`, `themes.svn.wordpress.org`) and the official WordPress mirror on GitHub (`raw.githubusercontent.com`). Only the name, version and file path of the item being checked is sent. [WordPress.org privacy](https://wordpress.org/about/privacy/) · GitHub [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
 * **FluentAuth Alerts Service** (`dash.fluentauth.com`, run by WPManageNinja LLC) sends you scheduled scan alerts by email. Off until you connect it, and the screen lists what would be sent - your name and email, your site address and title, the paths of files that differ, your plugin and theme versions, and your PHP and WordPress versions - before you decide. Never file contents, database data, or anything about your visitors. [Privacy](https://fluentauth.com/privacy) · [Terms](https://fluentauth.com/terms).
-* **Social login** contacts Google, GitHub or Facebook only if you set one up, and only when a user clicks the button: the standard OAuth handshake plus the user's name and email so the account can be matched. Google ([terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy)) · GitHub ([terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)) · Facebook ([terms](https://www.facebook.com/terms.php), [privacy](https://www.facebook.com/privacy/policy/)).
+* **Product update emails** (`dash.fluentauth.com`, run by WPManageNinja LLC). Off until you subscribe on the setup wizard or the dashboard. Sends your name, email and site address. If you also tick the box to send your site's versions, it sends your PHP, MySQL and WordPress versions too. Nothing about your plugins, your database or your visitors. [Privacy](https://fluentauth.com/privacy) · [Terms](https://fluentauth.com/terms).
+* **Social login** contacts Google, GitHub, Facebook or LinkedIn only if you set one up, and only when a user clicks the button: the standard OAuth handshake plus the user's name and email so the account can be matched. Google ([terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy)) · GitHub ([terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)) · Facebook ([terms](https://www.facebook.com/terms.php), [privacy](https://www.facebook.com/privacy/policy/)) · LinkedIn ([terms](https://www.linkedin.com/legal/user-agreement), [privacy](https://www.linkedin.com/legal/privacy-policy)).
+* **About screen contributors** (`api.github.com`, `avatars.githubusercontent.com`). When an administrator opens FluentAuth → About, your site asks GitHub's public API for the list of people who have contributed to FluentAuth, at most once a day, and the administrator's browser loads their avatars from GitHub. No data about your site is sent: the request carries no site address, and the avatars load without a referrer. GitHub does see the IP address of your server and of the administrator's browser, as with any web request. GitHub [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) · [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
+* **Installing a recommended plugin** from the About screen downloads it from WordPress.org (`api.wordpress.org`, `downloads.wordpress.org`), the same as Plugins → Add New. It happens only when an administrator clicks Install. [WordPress.org privacy](https://wordpress.org/about/privacy/).
 * **Cloudflare Turnstile** (`challenges.cloudflare.com`) checks for bots on the forms you choose: signup, login and password reset, or WooCommerce's account forms. Off until you add your keys and pick a form. On those forms the visitor's browser loads Cloudflare's script, which collects signals from the browser to tell people from bots. When the form is sent, your site sends the result to Cloudflare to confirm it. [Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/) · [Cloudflare terms](https://www.cloudflare.com/website-terms/).
 
 == Why FluentAuth? ==
 
 Most WordPress sites get broken into the same way. Somebody guesses a password, or reuses one that leaked somewhere else, and walks in through the login form. The login form is the door, and that is what FluentAuth guards.
 
-Running several security plugins to cover this is its own problem. Each one hooks into every request and runs its own set of rules, and the site gets slower for it. One plugin that covers login security, two-factor authentication, social login, file scanning and audit logs is less work for your server and less work for you.
+Running several security plugins to cover it makes a site slower, because each one runs its own rules on every request. One plugin is less work for your server and for you.
 
 That is why we built FluentAuth, and that is why it is free.
 
@@ -213,14 +212,12 @@ If you use FluentAuth, you do not need these:
 - Hide Admin Bar from Non-Admins
 
 == User Guides ==
-<ul>
-	<li><a href="https://fluentauth.com/docs/getting-started/" target="_blank">Getting Started with FluentAuth</a></li>
-	<li><a href="https://fluentauth.com/docs/login-redirects/" target="_blank">Login / Logout Redirects</a></li>
-	<li><a href="https://fluentauth.com/docs/shortcodes/" target="_blank">Register/Login Shortcodes in FluentAuth</a></li>
-	<li><a href="https://fluentauth.com/docs/github-auth-connection/" target="_blank">Configure Login with GitHub</a></li>
-	<li><a href="https://fluentauth.com/docs/google-auth-connection/" target="_blank">Configure Login with Google</a></li>
-	<li><a href="https://fluentauth.com/docs/facebook-auth-connection/" target="_blank">Configure Login with Facebook</a></li>
-</ul>
+
+* [Getting started](https://fluentauth.com/docs/introduction)
+* [Login and logout redirects](https://fluentauth.com/docs/login-redirects)
+* [Login and signup shortcodes](https://fluentauth.com/docs/shortcodes)
+* Social login with [Google](https://fluentauth.com/docs/login-with-google), [GitHub](https://fluentauth.com/docs/login-with-github), [Facebook](https://fluentauth.com/docs/login-with-facebook) and [LinkedIn](https://fluentauth.com/docs/login-with-linkedin)
+* Report a bug or contribute on [GitHub](https://github.com/WPManageNinja/fluent-security/)
 
 == Other Plugins By The Same Team ==
 <ul>
@@ -234,9 +231,6 @@ If you use FluentAuth, you do not need these:
 	<li><a href="https://wordpress.org/plugins/fluentforms-pdf/" target="_blank">Fluent Forms PDF - PDF Entries for Fluent Forms</a></li>
 	<li><a href="https://wordpress.org/plugins/fluent-smtp/" target="_blank">FluentSMTP - WordPress Mail SMTP, SES, SendGrid, MailGun Plugin</a></li>
 </ul>
-
-== CONTRIBUTE ==
-If you want to contribute to this project or report a bug, you are welcome. The repository is on <a href="https://github.com/WPManageNinja/fluent-security/">GitHub</a>.
 
 == Installation ==
 
@@ -276,7 +270,7 @@ Yes. You can pick which roles may set up a second factor and which roles must ha
 
 No. Two-factor authentication, passkeys, audit logs, login limits and the rest all run on your own site.
 
-Three things can reach out. Scanning asks WordPress.org for the official copy of your files, which is how it can tell whether a file changed, and it sends nothing about your site to do that. There is an optional FluentAuth Alerts Service that handles scheduled scans and alert emails. It is off until you connect it, and the screen lists what would be sent before you decide. And if you turn on Cloudflare Turnstile for bot protection, the forms you pick use Cloudflare's check. See the External Services section above.
+A few things can reach out, and each one is off until you turn it on. Scanning asks WordPress.org for the official copy of your files, which is how it can tell whether a file changed, and it sends nothing about your site to do that. There is an optional FluentAuth Alerts Service that handles scheduled scans and alert emails. It is off until you connect it, and the screen lists what would be sent before you decide. If you turn on Cloudflare Turnstile for bot protection, the forms you pick use Cloudflare's check. Social login talks to Google, GitHub, Facebook or LinkedIn when a user clicks that button. And if you subscribe to product update emails, your name, email and site address go to our mailing list. See the External Services section above.
 
 = Is it GDPR compliant? =
 
@@ -316,6 +310,37 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.2.0 - Date: Nov 28, 2026 =
+* New: Login with LinkedIn. It only accepts an email address that LinkedIn has verified.
+* New: Application Passwords screen under Settings. See every application password on your site, who it belongs to and when it was last used, and revoke the ones nobody uses. The security checklist points out any not used for 90 days.
+* New: Staying Signed In settings. Choose how many days people stay signed in, with and without Remember Me. Remember Me is now ticked by default.
+* New: The System Emails screen shows what each built-in email says before you replace it.
+* New: The signup verification code email can now be edited under System Emails.
+* New: An About page with help links, the people behind FluentAuth, and one-click installs of our other plugins.
+* Improvement: Login alerts, blocked login alerts and the summary report can now be translated, and show readable role and sign-in method names.
+* Improvement: Admin screens use your own profile language when it differs from the site language.
+* Improvement: Application password sign-ins have their own attempt limit, and the blocked login email says which one was refused.
+* Improvement: If a double-clicked login sends two email codes, the error now says to use the newest email.
+* Improvement: Facebook login uses the current Graph API version.
+* Fix: People who sign up on a FluentAuth form or with a social account now get a welcome email when the New User Registration email is customized. Before, they got no email at all.
+* Fix: The customized New User Registration email now reaches users added under Users > Add New, by FluentCRM and by other plugins.
+* Fix: Password Change Notification set to Nothing now also stops the admin email on WooCommerce password resets.
+* Fix: Cancelling on GitHub, Facebook or LinkedIn brings you back to the login page.
+* Fix: GitHub login works with GitHub apps that match the redirect URL exactly.
+* Fix: Magic login follows your Login Redirects default and role rules.
+* Fix: Shortcode redirects such as redirect_to="/portal/" work, and redirect_to="self" stays on the page in a subdirectory install.
+* Fix: "Hide banner" in the login customizer now hides the banner on the login, signup and lost password screens.
+* Fix: With the login designer on, the password reset screens show their own headings, and the reset email no longer says "Hi ,".
+* Fix: Numbers in text boxes are readable in dark mode.
+* Fix: Plural counts read correctly in German, French and other languages.
+* Fix: No crash when another plugin, such as Polylang or User Role Editor, switches a plugin on or off while WordPress is loading.
+* Fix: Documentation links go to the current fluentauth.com pages.
+* Developer: New fluent_auth/login_page_url filter sends wp-login.php visits to a login page on your site.
+* Developer: New fluent_auth/login_designer_actions filter lets another plugin's wp-login.php screen use the login designer.
+* Developer: fluent_auth/magic_login_error_message now starts from an empty message, so a role that cannot use sign-in links gets the same "Check your inbox" reply as anyone else. Return a message from the filter to show it instead, with the 422 response used before.
+* Change: GitHub login now asks only to read your profile and email addresses.
+* Security: Hardening for login replies, two-factor method switching, server-mode sign-in links, the [fluent_auth] shortcode, admin error messages and the quarantine folder.
 
 = 3.1.1 - Date: Nov 3, 2026 =
 * Fix: Magic link and signup email limits now work for visitors on IPv6.

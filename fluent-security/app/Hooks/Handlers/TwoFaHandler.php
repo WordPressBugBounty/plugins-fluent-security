@@ -81,10 +81,11 @@ class TwoFaHandler
     private static $cookieMinted = false;
 
     /**
-     * Whether an application password authenticated this request. Those exist to skip
-     * interactive factors, and the plugin has its own switch for refusing them.
+     * The user an application password authenticated in this request. Those exist to skip
+     * interactive factors, and the plugin has its own switch for refusing them. Only
+     * that user: another account named in the same request still owes its factor.
      */
-    private static $appPasswordAuthenticated = false;
+    private static $appPasswordUserId = 0;
 
     /**
      * @param $user \WP_User
@@ -143,7 +144,7 @@ class TwoFaHandler
          * maybeDenyHeadlessLogin() - and nothing here stops a login.
          */
         add_action('auth_cookie_valid', [$this, 'rememberAuthenticatedUser'], 10, 2);
-        add_action('application_password_did_authenticate', [$this, 'rememberAppPasswordAuth']);
+        add_action('application_password_did_authenticate', [$this, 'rememberAppPasswordAuth'], 10, 1);
         add_action('set_auth_cookie', [$this, 'rememberCookieUser'], 10, 4);
 
         // A challenge raised where no form could be shown is picked up on the next page.
@@ -254,16 +255,45 @@ class TwoFaHandler
             exit();
         }
 
-        $this->invalidate2FaCode($logHash);
+        global $wpdb;
 
-        $redirectTo = $this->sendAndGet2FaConfirmFormUrl(
+        /*
+         * One switch per challenge: only the request that closes the old row goes on, or
+         * parallel switches would each open a fresh challenge with its own guesses.
+         */
+        $closed = $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->prefix}fls_login_hashes SET status = 'failed', updated_at = %s WHERE id = %d AND status = 'issued'",
+            current_time('mysql'),
+            $logHash->id
+        ));
+
+        if (!$closed) {
+            wp_safe_redirect(wp_login_url());
+            exit();
+        }
+
+        // Read after closing, so a guess made during the switch is counted too.
+        $usedCount = (int)$wpdb->get_var($wpdb->prepare(
+            "SELECT used_count FROM {$wpdb->prefix}fls_login_hashes WHERE id = %d",
+            $logHash->id
+        ));
+
+        $issued = $this->sendAndGet2FaConfirmFormUrl(
             $user,
-            'url',
+            'both',
             $logHash->redirect_intend,
-            $alternative
+            $alternative,
+            (bool)strpos($logHash->login_hash, '-auth')
         );
 
-        wp_safe_redirect($redirectTo ? $redirectTo : wp_login_url());
+        // The wrong guesses come along, or switching back and forth would reset the limit.
+        if ($issued && $usedCount) {
+            flsDb()->table('fls_login_hashes')
+                ->where('login_hash', $issued['login_hash'])
+                ->update(['used_count' => $usedCount]);
+        }
+
+        wp_safe_redirect($issued ? $issued['redirect_to'] : wp_login_url());
         exit();
     }
 
@@ -320,9 +350,11 @@ class TwoFaHandler
      * @param $return string 'url' or 'both'
      * @param $redirectIntend string|null explicit intent for callers that do not carry
      *                                    it in $_REQUEST, such as social login
+     * @param bool|null $remember trusted remembered-session choice; null keeps the
+     *                            current request-derived default
      * @return array|string|false
      */
-    public function sendAndGet2FaConfirmFormUrl($user, $return = 'url', $redirectIntend = null, $method = null)
+    public function sendAndGet2FaConfirmFormUrl($user, $return = 'url', $redirectIntend = null, $method = null, $remember = null)
     {
         /*
          * Passed unresolved: whether the account is under attack costs two queries over
@@ -352,7 +384,10 @@ class TwoFaHandler
             $redirectIntend = $this->resolveRedirectIntent();
         }
 
-        if (isset($_REQUEST['rememberme'])) {
+        if ($remember === null) {
+            $remember = isset($_REQUEST['rememberme']);
+        }
+        if ($remember) {
             $hash .= '-auth';
         }
 
@@ -391,6 +426,30 @@ class TwoFaHandler
             'redirect_to' => $redirectTo,
             'login_hash'  => $hash
         ];
+    }
+
+    /**
+     * A double-submitted password form sends two emails, and the page shows the newer
+     * challenge. Checking the typed code against the older one would give a second guess
+     * per attempt, so this only asks whether this page is the newest of several open ones.
+     */
+    private function isNewestOfSeveralEmailChallenges($logHash, $method)
+    {
+        if (!$method instanceof EmailTwoFaMethod) {
+            return false;
+        }
+
+        $open = function ($operator) use ($logHash, $method) {
+            return (bool)flsDb()->table('fls_login_hashes')
+                ->where('user_id', $logHash->user_id)
+                ->whereIn('use_type', [$method->getKey(), $method->getChallengeKey()])
+                ->where('status', 'issued')
+                ->where('id', $operator, $logHash->id)
+                ->where('created_at', '>=', date('Y-m-d H:i:s', current_time('timestamp') - self::PENDING_TIMEOUT))
+                ->first();
+        };
+
+        return $open('<') && !$open('>');
     }
 
     public function verifyChallenge()
@@ -485,8 +544,12 @@ class TwoFaHandler
         if (!$verified) {
             $this->recordFailedAttempt($logHash, $user, $method);
 
+            $message = $this->isNewestOfSeveralEmailChallenges($logHash, $method)
+                ? __('That code is not correct. If you got more than one email, use the code from the newest one.', 'fluent-security')
+                : __('That code is not correct. Please try again.', 'fluent-security');
+
             wp_send_json([
-                'message' => __('That code is not correct. Please try again.', 'fluent-security')
+                'message' => $message
             ], 422);
         }
 
@@ -630,7 +693,7 @@ class TwoFaHandler
          * one credential built to skip interactive factors; whether a site allows them
          * at all is `disable_app_login`, not this.
          */
-        if (self::$appPasswordAuthenticated) {
+        if (self::$appPasswordUserId && self::$appPasswordUserId === (int)$user->ID) {
             return $user;
         }
 
@@ -918,15 +981,16 @@ class TwoFaHandler
      *
      * @param $user \WP_User
      * @param $redirectIntend string|null where to return the browser afterwards
+     * @param bool|null $remember whether the finished login is remembered; null reads the request
      * @return string|false the URL to send the browser to, or false if nothing is owed
      */
-    public function raiseChallengeForDirectLogin($user, $redirectIntend = null)
+    public function raiseChallengeForDirectLogin($user, $redirectIntend = null, $remember = null)
     {
         if (!$user instanceof \WP_User || self::$completingChallenge) {
             return false;
         }
 
-        $raised = $this->sendAndGet2FaConfirmFormUrl($user, 'both', $redirectIntend);
+        $raised = $this->sendAndGet2FaConfirmFormUrl($user, 'both', $redirectIntend, null, $remember);
 
         if (!$raised) {
             return false;
@@ -954,11 +1018,12 @@ class TwoFaHandler
     }
 
     /**
+     * @param $user \WP_User
      * @return void
      */
-    public function rememberAppPasswordAuth()
+    public function rememberAppPasswordAuth($user = null)
     {
-        self::$appPasswordAuthenticated = true;
+        self::$appPasswordUserId = $user instanceof \WP_User ? (int)$user->ID : 0;
     }
 
     /**
@@ -1000,7 +1065,7 @@ class TwoFaHandler
         self::$completingChallenge = false;
         self::$cookieAuthenticatedUserId = 0;
         self::$cookieMinted = false;
-        self::$appPasswordAuthenticated = false;
+        self::$appPasswordUserId = 0;
     }
 
     /**

@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Services\BuiltInEmails;
 use FluentAuth\App\Services\Libs\Emogrifier\Emogrifier;
 use FluentAuth\App\Services\SmartCodeParser;
 use FluentAuth\App\Services\SystemEmailService;
@@ -32,28 +33,15 @@ class WPSystemEmailHandler
 
 
         /*
-         * If we want to disable the email to user when a new user is registered
-         * We will just disable the welcome email by WP
-         */
-        add_filter('wp_send_new_user_notification_to_user', function ($status, $user) {
-            if (!get_user_meta($user->ID, 'default_password_nag')) {
-                $setting = SystemEmailService::getEmailSettingsByType('user_registration_to_user');
-                if (!$setting || Arr::get($setting, 'status', '') !== 'active') {
-                    return $status;
-                }
-                return false;
-            }
-            return $status;
-        }, 100, 2);
-
-        /*
          * Core has no wp_send_* filter for the admin's password change notice,
-         * so the only way to silence it is to take the action off.
+         * so the only way to silence it is to take the action off. WooCommerce's
+         * My Account reset calls the function itself and has its own filter for it.
          */
         add_action('init', function () {
             $setting = SystemEmailService::getEmailSettingsByType('password_change_to_admin');
             if ($setting && Arr::get($setting, 'status', '') === 'disabled') {
                 remove_action('after_password_reset', 'wp_password_change_notification');
+                add_filter('woocommerce_disable_password_change_notification', '__return_true');
             }
         }, 9);
 
@@ -101,17 +89,11 @@ class WPSystemEmailHandler
             return $defaults;
         }
 
-        $hasCustomPassword = false;
-        // check if the user has custom password
-        if (!get_user_meta($user->ID, 'default_password_nag', true)) {
-            $customSetting = SystemEmailService::getEmailSettingsByType('fluent_auth_welcome_email_to_user');
-            if (Arr::get($customSetting, 'status', '') !== 'system') {
-                $setting = $customSetting;
-                $hasCustomPassword = true;
-            }
-        }
+        $welcome = SystemEmailService::getEmailSettingsByType('fluent_auth_welcome_email_to_user');
 
-        if (!$hasCustomPassword) {
+        if (Arr::get($welcome, 'status', '') === 'active' && $this->choseOwnPassword($user)) {
+            $setting = $welcome;
+        } else {
             $key = get_password_reset_key($user);
             if (is_wp_error($key)) {
                 return $defaults;
@@ -140,6 +122,9 @@ class WPSystemEmailHandler
 
         // Let's change these now
         $email = Arr::get($setting, 'email', []);
+
+        // Templates saved from the old picker hold this code without the "user." prefix.
+        $email = str_replace('{{new_changing_email_id}}', '{{user.new_changing_email_id}}', $email);
 
         $emailSubject = $this->parseCode(Arr::get($email, 'subject', ''), $wpUser);
         $newEmailBody = $this->withHtmlTemplate($this->parseCode(Arr::get($email, 'body', ''), $wpUser), null, $wpUser);
@@ -248,8 +233,20 @@ class WPSystemEmailHandler
 
         $status = Arr::get($setting, 'status', '');
 
+        $email = Arr::get($setting, 'email', []);
+
         if ($status === 'system') {
-            return; // it's system default. We don't have to do anything here.
+            $registration = SystemEmailService::getEmailSettingsByType('user_registration_to_user');
+            if (Arr::get($registration, 'status', '') !== 'active') {
+                return; // WordPress sends its own Login Details email.
+            }
+
+            /*
+             * The customized registration email is a "set your password" email, and this
+             * person just chose one, so it is held back. Holding it back used to leave them
+             * with no email at all; the default welcome text goes instead.
+             */
+            $email = BuiltInEmails::welcomeDefault();
         }
 
         // We will just disable the welcome email by WP
@@ -260,8 +257,6 @@ class WPSystemEmailHandler
         }
 
         $userObj = get_user_by('ID', $userId);
-        // Let's change these now
-        $email = Arr::get($setting, 'email', []);
         $subject = $this->parseCode(Arr::get($email, 'subject', ''), $userObj);
         $emailBody = Arr::get($email, 'body', '');
         if (!$subject || !$emailBody) {
@@ -272,11 +267,33 @@ class WPSystemEmailHandler
 
         $to = $userObj->user_email;
 
-        if ($userObj->display_name) {
-            $to = $userObj->display_name . ' <' . $userObj->user_email . '>';
+        // wp_mail() splits on commas, so these would let a display name add a recipient.
+        $name = trim(str_replace([',', ';', '<', '>', '"', "\r", "\n"], '', (string)$userObj->display_name));
+
+        if ($name) {
+            $to = $name . ' <' . $userObj->user_email . '>';
         }
 
         wp_mail($to, $subject, $emailBody, $headers);
+    }
+
+    /**
+     * Whether the new user picked their own password, so a welcome email fits better
+     * than a "set your password" one.
+     *
+     * WordPress, Woo and FluentCRM mark a generated password with default_password_nag.
+     * Users → Add New does not, but there an admin is signed in making someone else's
+     * account, and that person never saw the password either.
+     */
+    protected function choseOwnPassword($user)
+    {
+        if (get_user_meta($user->ID, 'default_password_nag', true)) {
+            return false;
+        }
+
+        $creatorId = get_current_user_id();
+
+        return !$creatorId || $creatorId === (int)$user->ID;
     }
 
     protected function parseCode($code, $wpUser)

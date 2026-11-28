@@ -10,6 +10,7 @@ class TransStrings
     public static function getStrings()
     {
         return [
+            "\x00plural_index" => self::pluralRule('fluent-security')['index'],
             /* translators: %1$s is the preceding sentence about application passwords being deleted, %2$s the number of people who own them */
             '%1$s They belong to %2$s people, so tell them first.' => __('%1$s They belong to %2$s people, so tell them first.', 'fluent-security'),
             /* translators: %1$s is the number of failed sign-in attempts, %2$s the number of minutes */
@@ -37,15 +38,11 @@ class TransStrings
             /* translators: %1$s is the name of a security setting, %2$s is On or Off */
             '%1$s: %2$s' => __('%1$s: %2$s', 'fluent-security'),
             /* translators: %d is the number of users whose authenticator app setup cannot be decrypted */
-            '%d authenticator app cannot be read. That user is not locked out, but they will need to set the app up again.' => __('%d authenticator app cannot be read. That user is not locked out, but they will need to set the app up again.', 'fluent-security'),
-            /* translators: %d is the number of users whose authenticator app setup cannot be decrypted */
-            '%d authenticator apps cannot be read. Those users are not locked out, but they will need to set the app up again.' => __('%d authenticator apps cannot be read. Those users are not locked out, but they will need to set the app up again.', 'fluent-security'),
+            "%d authenticator app cannot be read. That user is not locked out, but they will need to set the app up again.\x00%d authenticator apps cannot be read. Those users are not locked out, but they will need to set the app up again." => self::pluralForms(_n_noop('%d authenticator app cannot be read. That user is not locked out, but they will need to set the app up again.', '%d authenticator apps cannot be read. Those users are not locked out, but they will need to set the app up again.', 'fluent-security')),
             /* translators: %s is the button label, e.g. Turn on or Set up */
             '%s (opens in a new tab)' => __('%s (opens in a new tab)', 'fluent-security'),
             /* translators: %s is the number of administrator accounts created in the last 7 days */
-            '%s administrator account was created in the last week.' => __('%s administrator account was created in the last week.', 'fluent-security'),
-            /* translators: %s is the number of administrator accounts created in the last 7 days */
-            '%s administrator accounts were created in the last week.' => __('%s administrator accounts were created in the last week.', 'fluent-security'),
+            "%s administrator account was created in the last week.\x00%s administrator accounts were created in the last week." => self::pluralForms(_n_noop('%s administrator account was created in the last week.', '%s administrator accounts were created in the last week.', 'fluent-security')),
             /* translators: %s is a time span, e.g. 5 mins or 2 hours */
             '%s ago' => __('%s ago', 'fluent-security'),
             /* translators: %s is a comma-separated list of user role names */
@@ -53,75 +50,45 @@ class TransStrings
             /* translators: %s is a plugin name, like Fluent Forms */
             '%s already has Turnstile keys' => __('%s already has Turnstile keys', 'fluent-security'),
             /* translators: %s is the number of changed files in this plugin or theme */
-            '%s change' => __('%s change', 'fluent-security'),
+            "%s change\x00%s changes" => self::pluralForms(_n_noop('%s change', '%s changes', 'fluent-security')),
             /* translators: %s is the number of changed files in this plugin or theme */
-            '%s changed' => __('%s changed', 'fluent-security'),
+            "%s changed\x00%s changed" => self::pluralForms(_n_noop('%s changed', '%s changed', 'fluent-security')),
             /* translators: %s is the number of files changed since the site owner's snapshot */
-            '%s changed since your snapshot' => __('%s changed since your snapshot', 'fluent-security'),
-            /* translators: %s is the number of changed files in this plugin or theme */
-            '%s changes' => __('%s changes', 'fluent-security'),
+            "%s changed since your snapshot\x00%s changed since your snapshot" => self::pluralForms(_n_noop('%s changed since your snapshot', '%s changed since your snapshot', 'fluent-security')),
             /* translators: %s is the number of checks that passed */
-            '%s check passed' => __('%s check passed', 'fluent-security'),
-            /* translators: %s is the number of checks that passed */
-            '%s checks passed' => __('%s checks passed', 'fluent-security'),
+            "%s check passed\x00%s checks passed" => self::pluralForms(_n_noop('%s check passed', '%s checks passed', 'fluent-security')),
             /* translators: %s is a comma-separated list of file paths */
             '%s could not be moved to quarantine and may still be on the server.' => __('%s could not be moved to quarantine and may still be on the server.', 'fluent-security'),
             /* translators: %s is the number of password reset emails that failed to send */
-            '%s could not be sent' => __('%s could not be sent', 'fluent-security'),
+            "%s could not be sent\x00%s could not be sent" => self::pluralForms(_n_noop('%s could not be sent', '%s could not be sent', 'fluent-security')),
             /* translators: %s is the number of days activity logs are kept */
-            '%s day' => __('%s day', 'fluent-security'),
-            /* translators: %s is the number of days activity logs are kept */
-            '%s days' => __('%s days', 'fluent-security'),
+            "%s day\x00%s days" => self::pluralForms(_n_noop('%s day', '%s days', 'fluent-security')),
             /* translators: %s is a number of files */
-            '%s file' => __('%s file', 'fluent-security'),
+            "%s file\x00%s files" => self::pluralForms(_n_noop('%s file', '%s files', 'fluent-security')),
             /* translators: %s is the number of files that differ from the official copy */
-            '%s file changed' => __('%s file changed', 'fluent-security'),
+            "%s file changed\x00%s files changed" => self::pluralForms(_n_noop('%s file changed', '%s files changed', 'fluent-security')),
             /* translators: %s is the number of files */
-            '%s file has changed since your snapshot' => __('%s file has changed since your snapshot', 'fluent-security'),
+            "%s file has changed since your snapshot\x00%s files have changed since your snapshot" => self::pluralForms(_n_noop('%s file has changed since your snapshot', '%s files have changed since your snapshot', 'fluent-security')),
             /* translators: %s is the number of must-use plugin files */
-            '%s file is new or changed since it was recorded' => __('%s file is new or changed since it was recorded', 'fluent-security'),
+            "%s file is new or changed since it was recorded\x00%s files are new or changed since they were recorded" => self::pluralForms(_n_noop('%s file is new or changed since it was recorded', '%s files are new or changed since they were recorded', 'fluent-security')),
             /* translators: %s is the number of files, already formatted with thousands separators */
-            '%s file is not being watched because one plugin or theme is too large to record in full.' => __('%s file is not being watched because one plugin or theme is too large to record in full.', 'fluent-security'),
+            "%s file is not being watched because one plugin or theme is too large to record in full.\x00%s files are not being watched because some plugins or themes are too large to record in full." => self::pluralForms(_n_noop('%s file is not being watched because one plugin or theme is too large to record in full.', '%s files are not being watched because some plugins or themes are too large to record in full.', 'fluent-security')),
             /* translators: %s is the number of official files missing from the site */
-            '%s file missing' => __('%s file missing', 'fluent-security'),
+            "%s file missing\x00%s files missing" => self::pluralForms(_n_noop('%s file missing', '%s files missing', 'fluent-security')),
             /* translators: %s is the number of files, already formatted with thousands separators */
-            '%s file recorded' => __('%s file recorded', 'fluent-security'),
+            "%s file recorded\x00%s files recorded" => self::pluralForms(_n_noop('%s file recorded', '%s files recorded', 'fluent-security')),
             /* translators: %s is the number of files to be moved to quarantine */
-            '%s file that is not part of WordPress will be moved to quarantine first.' => __('%s file that is not part of WordPress will be moved to quarantine first.', 'fluent-security'),
+            "%s file that is not part of WordPress will be moved to quarantine first.\x00%s files that are not part of WordPress will be moved to quarantine first." => self::pluralForms(_n_noop('%s file that is not part of WordPress will be moved to quarantine first.', '%s files that are not part of WordPress will be moved to quarantine first.', 'fluent-security')),
             /* translators: %s is the number of files to be moved to quarantine; "it" is the plugin or theme */
-            '%s file that is not part of it will be moved to quarantine first.' => __('%s file that is not part of it will be moved to quarantine first.', 'fluent-security'),
-            /* translators: %s is a number of files */
-            '%s files' => __('%s files', 'fluent-security'),
-            /* translators: %s is the number of must-use plugin files */
-            '%s files are new or changed since they were recorded' => __('%s files are new or changed since they were recorded', 'fluent-security'),
-            /* translators: %s is the number of files, already formatted with thousands separators */
-            '%s files are not being watched because some plugins or themes are too large to record in full.' => __('%s files are not being watched because some plugins or themes are too large to record in full.', 'fluent-security'),
-            /* translators: %s is the number of files that differ from the official copy */
-            '%s files changed' => __('%s files changed', 'fluent-security'),
-            /* translators: %s is the number of files */
-            '%s files have changed since your snapshot' => __('%s files have changed since your snapshot', 'fluent-security'),
-            /* translators: %s is the number of official files missing from the site */
-            '%s files missing' => __('%s files missing', 'fluent-security'),
-            /* translators: %s is the number of files, already formatted with thousands separators */
-            '%s files recorded' => __('%s files recorded', 'fluent-security'),
-            /* translators: %s is the number of files to be moved to quarantine */
-            '%s files that are not part of WordPress will be moved to quarantine first.' => __('%s files that are not part of WordPress will be moved to quarantine first.', 'fluent-security'),
-            /* translators: %s is the number of files to be moved to quarantine; "it" is the plugin or theme */
-            '%s files that are not part of it will be moved to quarantine first.' => __('%s files that are not part of it will be moved to quarantine first.', 'fluent-security'),
+            "%s file that is not part of it will be moved to quarantine first.\x00%s files that are not part of it will be moved to quarantine first." => self::pluralForms(_n_noop('%s file that is not part of it will be moved to quarantine first.', '%s files that are not part of it will be moved to quarantine first.', 'fluent-security')),
             /* translators: %s is the number of findings that need action */
-            '%s finding needs action' => __('%s finding needs action', 'fluent-security'),
+            "%s finding needs action\x00%s findings need action" => self::pluralForms(_n_noop('%s finding needs action', '%s findings need action', 'fluent-security')),
             /* translators: %s is the number of findings to review */
-            '%s finding to review' => __('%s finding to review', 'fluent-security'),
-            /* translators: %s is the number of findings that need action */
-            '%s findings need action' => __('%s findings need action', 'fluent-security'),
-            /* translators: %s is the number of findings to review */
-            '%s findings to review' => __('%s findings to review', 'fluent-security'),
+            "%s finding to review\x00%s findings to review" => self::pluralForms(_n_noop('%s finding to review', '%s findings to review', 'fluent-security')),
             /* translators: %s is the number of changed WordPress core folders */
-            '%s folder' => __('%s folder', 'fluent-security'),
-            /* translators: %s is the number of changed WordPress core folders */
-            '%s folders' => __('%s folders', 'fluent-security'),
+            "%s folder\x00%s folders" => self::pluralForms(_n_noop('%s folder', '%s folders', 'fluent-security')),
             /* translators: %s is a number of files or items the site owner chose to ignore */
-            '%s ignored' => __('%s ignored', 'fluent-security'),
+            "%s ignored\x00%s ignored" => self::pluralForms(_n_noop('%s ignored', '%s ignored', 'fluent-security')),
             /* translators: %s is the name of another two-factor plugin */
             '%s is also enforcing two-factor login' => __('%s is also enforcing two-factor login', 'fluent-security'),
             /* translators: %s is the PHP constant name FLUENT_AUTH_DISABLE_TURNSTILE */
@@ -129,55 +96,45 @@ class TransStrings
             /* translators: %s is the PHP constant name FLUENT_AUTH_DISABLE_IP_RESTRICTION */
             '%s is set in wp-config.php, so the block list and the role restriction below are not being applied. Remove that line once your lists are fixed.' => __('%s is set in wp-config.php, so the block list and the role restriction below are not being applied. Remove that line once your lists are fixed.', 'fluent-security'),
             /* translators: %s is the number of plugins and themes */
-            '%s item is not from WordPress.org, so there is no official copy to compare it with.' => __('%s item is not from WordPress.org, so there is no official copy to compare it with.', 'fluent-security'),
+            "%s item is not from WordPress.org, so there is no official copy to compare it with.\x00%s items are not from WordPress.org, so there is no official copy to compare them with." => self::pluralForms(_n_noop('%s item is not from WordPress.org, so there is no official copy to compare it with.', '%s items are not from WordPress.org, so there is no official copy to compare them with.', 'fluent-security')),
             /* translators: %s is the number of open security issues */
-            '%s item needs attention' => __('%s item needs attention', 'fluent-security'),
-            /* translators: %s is the number of plugins and themes */
-            '%s items are not from WordPress.org, so there is no official copy to compare them with.' => __('%s items are not from WordPress.org, so there is no official copy to compare them with.', 'fluent-security'),
-            /* translators: %s is the number of open security issues */
-            '%s items need attention' => __('%s items need attention', 'fluent-security'),
+            "%s item needs attention\x00%s items need attention" => self::pluralForms(_n_noop('%s item needs attention', '%s items need attention', 'fluent-security')),
             /* translators: %s is the number of further security issues not listed above */
-            '%s more item to review' => __('%s more item to review', 'fluent-security'),
-            /* translators: %s is the number of further security issues not listed above */
-            '%s more items to review' => __('%s more items to review', 'fluent-security'),
+            "%s more item to review\x00%s more items to review" => self::pluralForms(_n_noop('%s more item to review', '%s more items to review', 'fluent-security')),
             /* translators: %s is the number of plugins and themes not in the snapshot yet */
-            '%s not yet recorded' => __('%s not yet recorded', 'fluent-security'),
+            "%s not yet recorded\x00%s not yet recorded" => self::pluralForms(_n_noop('%s not yet recorded', '%s not yet recorded', 'fluent-security')),
             /* translators: %s is the number of optional security recommendations */
-            '%s optional recommendation' => __('%s optional recommendation', 'fluent-security'),
-            /* translators: %s is the number of optional security recommendations */
-            '%s optional recommendations' => __('%s optional recommendations', 'fluent-security'),
+            "%s optional recommendation\x00%s optional recommendations" => self::pluralForms(_n_noop('%s optional recommendation', '%s optional recommendations', 'fluent-security')),
             /* translators: %s is the number of passkeys this user has, always 2 or more */
             '%s passkeys' => __('%s passkeys', 'fluent-security'),
+            /* translators: %s is how many application passwords the site has */
+            "%s password\x00%s passwords" => self::pluralForms(_n_noop('%s password', '%s passwords', 'fluent-security')),
             /* translators: %s is the number of plugins and themes in the snapshot */
-            '%s plugin or theme' => __('%s plugin or theme', 'fluent-security'),
+            "%s plugin or theme\x00%s plugins and themes" => self::pluralForms(_n_noop('%s plugin or theme', '%s plugins and themes', 'fluent-security')),
             /* translators: %s is the number of plugins and themes in the snapshot */
-            '%s plugin or theme recorded' => __('%s plugin or theme recorded', 'fluent-security'),
-            /* translators: %s is the number of plugins and themes in the snapshot */
-            '%s plugins and themes' => __('%s plugins and themes', 'fluent-security'),
-            /* translators: %s is the number of plugins and themes in the snapshot */
-            '%s plugins and themes recorded' => __('%s plugins and themes recorded', 'fluent-security'),
+            "%s plugin or theme recorded\x00%s plugins and themes recorded" => self::pluralForms(_n_noop('%s plugin or theme recorded', '%s plugins and themes recorded', 'fluent-security')),
             /* translators: %s is the number of plugins and themes reinstalled */
-            '%s reinstalled.' => __('%s reinstalled.', 'fluent-security'),
+            "%s reinstalled.\x00%s reinstalled." => self::pluralForms(_n_noop('%s reinstalled.', '%s reinstalled.', 'fluent-security')),
             /* translators: %s is a number of items waiting to be checked */
-            '%s to check' => __('%s to check', 'fluent-security'),
+            "%s to check\x00%s to check" => self::pluralForms(_n_noop('%s to check', '%s to check', 'fluent-security')),
             /* translators: %s is the number of files that are not part of the official copy */
-            '%s unexpected file' => __('%s unexpected file', 'fluent-security'),
-            /* translators: %s is the number of files that are not part of the official copy */
-            '%s unexpected files' => __('%s unexpected files', 'fluent-security'),
+            "%s unexpected file\x00%s unexpected files" => self::pluralForms(_n_noop('%s unexpected file', '%s unexpected files', 'fluent-security')),
+            /* translators: %s is how many application passwords nobody has used for a long time */
+            "%s unused\x00%s unused" => self::pluralForms(_n_noop('%s unused', '%s unused', 'fluent-security')),
+            /* translators: %s is how many users hold an application password */
+            "%s user\x00%s users" => self::pluralForms(_n_noop('%s user', '%s users', 'fluent-security')),
+            /* translators: %s is how many users are left out */
+            "%s user with application passwords is not shown, because you are not allowed to edit them.\x00%s users with application passwords are not shown, because you are not allowed to edit them." => self::pluralForms(_n_noop('%s user with application passwords is not shown, because you are not allowed to edit them.', '%s users with application passwords are not shown, because you are not allowed to edit them.', 'fluent-security')),
             /* translators: %s is the number of different usernames this IP address tried */
-            '%s username tried' => __('%s username tried', 'fluent-security'),
-            /* translators: %s is the number of different usernames this IP address tried */
-            '%s usernames tried' => __('%s usernames tried', 'fluent-security'),
+            "%s username tried\x00%s usernames tried" => self::pluralForms(_n_noop('%s username tried', '%s usernames tried', 'fluent-security')),
             /* translators: %s is the number of plugins or themes whose installed version is not published on WordPress.org */
-            '%s version not on WordPress.org' => __('%s version not on WordPress.org', 'fluent-security'),
-            /* translators: %s is the number of plugins or themes whose installed version is not published on WordPress.org */
-            '%s versions not on WordPress.org' => __('%s versions not on WordPress.org', 'fluent-security'),
+            "%s version not on WordPress.org\x00%s versions not on WordPress.org" => self::pluralForms(_n_noop('%s version not on WordPress.org', '%s versions not on WordPress.org', 'fluent-security')),
             /* translators: %s is a comma-separated list of user role names */
             '%s will have to set one up the next time they sign in. Anyone already signed in sees a reminder in the admin area until they do.' => __('%s will have to set one up the next time they sign in. Anyone already signed in sees a reminder in the admin area until they do.', 'fluent-security'),
             /* translators: %s is the number of plugins or themes with changed files */
-            '%s with changes' => __('%s with changes', 'fluent-security'),
+            "%s with changes\x00%s with changes" => self::pluralForms(_n_noop('%s with changes', '%s with changes', 'fluent-security')),
             /* translators: %s is the number of premium or custom plugins and themes */
-            '%s with no official copy' => __('%s with no official copy', 'fluent-security'),
+            "%s with no official copy\x00%s with no official copy" => self::pluralForms(_n_noop('%s with no official copy', '%s with no official copy', 'fluent-security')),
             /* translators: %s is the name of the admin screen, e.g. "Dashboard" */
             '%s | FluentAuth' => __('%s | FluentAuth', 'fluent-security'),
             '2FA Enrollment' => __('2FA Enrollment', 'fluent-security'),
@@ -186,22 +143,25 @@ class TransStrings
             'A code sent to the user\'s email address when they sign in. There is nothing for them to install.' => __('A code sent to the user\'s email address when they sign in. There is nothing for them to install.', 'fluent-security'),
             'A code sent to their email address each time they sign in. Nothing to set up.' => __('A code sent to their email address each time they sign in. Nothing to set up.', 'fluent-security'),
             'A count of successful, failed and blocked logins for the period. Nothing is sent if there were none.' => __('A count of successful, failed and blocked logins for the period. Nothing is sent if there were none.', 'fluent-security'),
-            'A file has changed since your snapshot' => __('A file has changed since your snapshot', 'fluent-security'),
+            "A file has changed since your snapshot\x00Files have changed since your snapshot" => self::pluralForms(_n_noop('A file has changed since your snapshot', 'Files have changed since your snapshot', 'fluent-security')),
             'A fingerprint, face or PIN through Touch ID, Windows Hello, a password manager or a security key. Each person sets theirs up from their profile page.' => __('A fingerprint, face or PIN through Touch ID, Windows Hello, a password manager or a security key. Each person sets theirs up from their profile page.', 'fluent-security'),
             'A firewall, CDN or similar service sits in front of this site. You will add its address next.' => __('A firewall, CDN or similar service sits in front of this site. You will add its address next.', 'fluent-security'),
             'A full address, or a path like /members/.' => __('A full address, or a path like /members/.', 'fluent-security'),
             'A key is already in your wp-config.php. Switch this on to encrypt the app data.' => __('A key is already in your wp-config.php. Switch this on to encrypt the app data.', 'fluent-security'),
             'A passkey or the authenticator app only' => __('A passkey or the authenticator app only', 'fluent-security'),
-            'A plugin or theme is on a version WordPress.org has never released' => __('A plugin or theme is on a version WordPress.org has never released', 'fluent-security'),
+            "A plugin or theme is on a version WordPress.org has never released\x00Some plugins or themes are on versions WordPress.org has never released" => self::pluralForms(_n_noop('A plugin or theme is on a version WordPress.org has never released', 'Some plugins or themes are on versions WordPress.org has never released', 'fluent-security')),
             'A proxy sits in front of this site' => __('A proxy sits in front of this site', 'fluent-security'),
             'A step-by-step page for signing everyone out, putting files back and resetting passwords.' => __('A step-by-step page for signing everyone out, putting files back and resetting passwords.', 'fluent-security'),
             'API Key' => __('API Key', 'fluent-security'),
+            'About' => __('About', 'fluent-security'),
+            'About FluentAuth' => __('About FluentAuth', 'fluent-security'),
             'Accept all as they are now' => __('Accept all as they are now', 'fluent-security'),
             'Accept and record' => __('Accept and record', 'fluent-security'),
             'Accept these changes' => __('Accept these changes', 'fluent-security'),
             'Account' => __('Account', 'fluent-security'),
             'Action needed' => __('Action needed', 'fluent-security'),
             'Actions' => __('Actions', 'fluent-security'),
+            'Activate' => __('Activate', 'fluent-security'),
             'Active' => __('Active', 'fluent-security'),
             'Activity Log' => __('Activity Log', 'fluent-security'),
             'Activity period' => __('Activity period', 'fluent-security'),
@@ -234,8 +194,6 @@ class TransStrings
             'After too many failed attempts' => __('After too many failed attempts', 'fluent-security'),
             'Alerts go to' => __('Alerts go to', 'fluent-security'),
             'All' => __('All', 'fluent-security'),
-            /* translators: %s is the number of application passwords on this site */
-            'All %s application passwords on this site will be deleted for good.' => __('All %s application passwords on this site will be deleted for good.', 'fluent-security'),
             'All Emails' => __('All Emails', 'fluent-security'),
             'All categories' => __('All categories', 'fluent-security'),
             'All events' => __('All events', 'fluent-security'),
@@ -253,15 +211,21 @@ class TransStrings
             'Anything about your visitors or their activity' => __('Anything about your visitors or their activity', 'fluent-security'),
             'Anything connected with an application password will stop working' => __('Anything connected with an application password will stop working', 'fluent-security'),
             'Anything from your database, including users and passwords' => __('Anything from your database, including users and passwords', 'fluent-security'),
-            'Anything left as the WordPress default keeps sending exactly as it does today.' => __('Anything left as the WordPress default keeps sending exactly as it does today.', 'fluent-security'),
             'Anything on a version WordPress.org never published is replaced with the current release instead.' => __('Anything on a version WordPress.org never published is replaced with the current release instead.', 'fluent-security'),
+            /* translators: %d is a number of days */
+            'Anything still using one of them will stop signing in. Every password on this list has gone unused for at least %d days.' => __('Anything still using one of them will stop signing in. Every password on this list has gone unused for at least %d days.', 'fluent-security'),
+            /* translators: %1$s is the application password's name, %2$s is the user's login name */
+            'Anything using "%1$s" will stop signing in as %2$s. This cannot be undone, but they can create a new one from their profile.' => __('Anything using "%1$s" will stop signing in as %2$s. This cannot be undone, but they can create a new one from their profile.', 'fluent-security'),
             'App' => __('App', 'fluent-security'),
+            'Application Passwords' => __('Application Passwords', 'fluent-security'),
+            'Application passwords are turned off' => __('Application passwords are turned off', 'fluent-security'),
             'Applies to no one' => __('Applies to no one', 'fluent-security'),
             'Apply recommended' => __('Apply recommended', 'fluent-security'),
             'Apply settings' => __('Apply settings', 'fluent-security'),
             'Are you sure you want to reset the ignored files and folders?' => __('Are you sure you want to reset the ignored files and folders?', 'fluent-security'),
             'Are your emails arriving?' => __('Are your emails arriving?', 'fluent-security'),
             'Ask for more than a password. Turn on the methods you want to offer, then decide which roles must use one.' => __('Ask for more than a password. Turn on the methods you want to offer, then decide which roles must use one.', 'fluent-security'),
+            'Ask in the community' => __('Ask in the community', 'fluent-security'),
             'Ask people to choose a new password' => __('Ask people to choose a new password', 'fluent-security'),
             'Auth Customizer' => __('Auth Customizer', 'fluent-security'),
             'Auth Logs' => __('Auth Logs', 'fluent-security'),
@@ -291,7 +255,8 @@ class TransStrings
             'Block XML-RPC requests' => __('Block XML-RPC requests', 'fluent-security'),
             /* translators: %s is an IP address */
             'Block all sign-ins from %s? Anyone else sharing this address will be blocked too. You can undo this under IP Rules.' => __('Block all sign-ins from %s? Anyone else sharing this address will be blocked too. You can undo this under IP Rules.', 'fluent-security'),
-            'Block an IP address after' => __('Block an IP address after', 'fluent-security'),
+            /* translators: %1$s is a number field for failed attempts, %2$s a number field for minutes */
+            'Block an IP address after %1$s failed attempts within %2$s minutes' => __('Block an IP address after %1$s failed attempts within %2$s minutes', 'fluent-security'),
             'Block application passwords' => __('Block application passwords', 'fluent-security'),
             'Blocked' => __('Blocked', 'fluent-security'),
             'Blocked addresses' => __('Blocked addresses', 'fluent-security'),
@@ -299,8 +264,10 @@ class TransStrings
             'Bold' => __('Bold', 'fluent-security'),
             'Bot Protection' => __('Bot Protection', 'fluent-security'),
             'Bot protection is switched off in wp-config.php' => __('Bot protection is switched off in wp-config.php', 'fluent-security'),
+            'Browse the source code' => __('Browse the source code', 'fluent-security'),
             'Browser' => __('Browser', 'fluent-security'),
             'Browser details' => __('Browser details', 'fluent-security'),
+            'Built-in' => __('Built-in', 'fluent-security'),
             'Button' => __('Button', 'fluent-security'),
             'Button Background' => __('Button Background', 'fluent-security'),
             'Button Preview' => __('Button Preview', 'fluent-security'),
@@ -313,7 +280,9 @@ class TransStrings
             'Change the wording, colours and images on your sign up page.' => __('Change the wording, colours and images on your sign up page.', 'fluent-security'),
             'Changed' => __('Changed', 'fluent-security'),
             'Changed since recorded' => __('Changed since recorded', 'fluent-security'),
+            'Changes apply to the next sign-in. People who are signed in now keep their current session.' => __('Changes apply to the next sign-in. People who are signed in now keep their current session.', 'fluent-security'),
             'Check PHP on your server' => __('Check PHP on your server', 'fluent-security'),
+            'Check Remember Me by default' => __('Check Remember Me by default', 'fluent-security'),
             'Check summary' => __('Check summary', 'fluent-security'),
             'Check who can change your site' => __('Check who can change your site', 'fluent-security'),
             'Checked' => __('Checked', 'fluent-security'),
@@ -337,6 +306,7 @@ class TransStrings
             'Clear filters' => __('Clear filters', 'fluent-security'),
             'Click Create. Then copy the site key and the secret key into the fields below.' => __('Click Create. Then copy the site key and the secret key into the fields below.', 'fluent-security'),
             'Close' => __('Close', 'fluent-security'),
+            'Closing the browser also signs people out, unless the browser reopens the last session.' => __('Closing the browser also signs people out, unless the browser reopens the last session.', 'fluent-security'),
             'Cloudflare Turnstile keys' => __('Cloudflare Turnstile keys', 'fluent-security'),
             'Cloudflare detected' => __('Cloudflare detected', 'fluent-security'),
             'Compare your WordPress files with the originals and flag any changes.' => __('Compare your WordPress files with the originals and flag any changes.', 'fluent-security'),
@@ -357,6 +327,7 @@ class TransStrings
             'Content' => __('Content', 'fluent-security'),
             'Continue' => __('Continue', 'fluent-security'),
             'Continue & Set API Key' => __('Continue & Set API Key', 'fluent-security'),
+            'Contributors' => __('Contributors', 'fluent-security'),
             'Copied' => __('Copied', 'fluent-security'),
             'Copied to clipboard' => __('Copied to clipboard', 'fluent-security'),
             'Copy' => __('Copy', 'fluent-security'),
@@ -378,6 +349,7 @@ class TransStrings
             'Counts recommendations that passed or that you dismissed. File scan results are not included.' => __('Counts recommendations that passed or that you dismissed. File scan results are not included.', 'fluent-security'),
             'Counts the protections recommended for every site. Dismissed items and optional extras are left out.' => __('Counts the protections recommended for every site. Dismissed items and optional extras are left out.', 'fluent-security'),
             'Covers' => __('Covers', 'fluent-security'),
+            'Created' => __('Created', 'fluent-security'),
             'Current protection' => __('Current protection', 'fluent-security'),
             'Custom redirects' => __('Custom redirects', 'fluent-security'),
             'Customized' => __('Customized', 'fluent-security'),
@@ -389,7 +361,8 @@ class TransStrings
             'Default text loaded. Save to keep it.' => __('Default text loaded. Save to keep it.', 'fluent-security'),
             'Delete all logs' => __('Delete all logs', 'fluent-security'),
             'Delete every log entry? This cannot be undone.' => __('Delete every log entry? This cannot be undone.', 'fluent-security'),
-            'Delete logs older than' => __('Delete logs older than', 'fluent-security'),
+            /* translators: %s is a number field for days */
+            'Delete logs older than %s days' => __('Delete logs older than %s days', 'fluent-security'),
             'Delete this entry' => __('Delete this entry', 'fluent-security'),
             'Delete this file' => __('Delete this file', 'fluent-security'),
             'Delete this file permanently?' => __('Delete this file permanently?', 'fluent-security'),
@@ -430,6 +403,7 @@ class TransStrings
             'Emailed codes do not count here' => __('Emailed codes do not count here', 'fluent-security'),
             'Emailed codes only. Nobody can set up an authenticator app or a passkey until one of those is switched on.' => __('Emailed codes only. Nobody can set up an authenticator app or a passkey until one of those is switched on.', 'fluent-security'),
             'Emails a sign-in link. The heading between the tags is yours to change or remove.' => __('Emails a sign-in link. The heading between the tags is yours to change or remove.', 'fluent-security'),
+            'Emails left on Built-in keep sending exactly as they do today.' => __('Emails left on Built-in keep sending exactly as they do today.', 'fluent-security'),
             'Emails you when the plugin blocks a login attempt. No more than one a minute, however many are blocked.' => __('Emails you when the plugin blocks a login attempt. No more than one a minute, however many are blocked.', 'fluent-security'),
             'Enable magic login' => __('Enable magic login', 'fluent-security'),
             'Encrypt authenticator app data' => __('Encrypt authenticator app data', 'fluent-security'),
@@ -440,9 +414,7 @@ class TransStrings
             'Enter the code from your authenticator app, or the one we emailed you.' => __('Enter the code from your authenticator app, or the one we emailed you.', 'fluent-security'),
             'Entries are kept until you delete them.' => __('Entries are kept until you delete them.', 'fluent-security'),
             /* translators: %s is the number of days activity logs are kept */
-            'Entries older than %s day are deleted automatically.' => __('Entries older than %s day are deleted automatically.', 'fluent-security'),
-            /* translators: %s is the number of days activity logs are kept */
-            'Entries older than %s days are deleted automatically.' => __('Entries older than %s days are deleted automatically.', 'fluent-security'),
+            "Entries older than %s day are deleted automatically.\x00Entries older than %s days are deleted automatically." => self::pluralForms(_n_noop('Entries older than %s day are deleted automatically.', 'Entries older than %s days are deleted automatically.', 'fluent-security')),
             'Event' => __('Event', 'fluent-security'),
             'Every 12 hours' => __('Every 12 hours', 'fluent-security'),
             'Every 6 hours' => __('Every 6 hours', 'fluent-security'),
@@ -467,6 +439,7 @@ class TransStrings
             'Everyone can use it' => __('Everyone can use it', 'fluent-security'),
             'Everyone signs in with a password alone. Turn on an authenticator app, passkeys or emailed codes and this page will show who has set one up.' => __('Everyone signs in with a password alone. Turn on an authenticator app, passkeys or emailed codes and this page will show who has set one up.', 'fluent-security'),
             'Everyone who can use two-factor has set it up' => __('Everyone who can use two-factor has set it up', 'fluent-security'),
+            'Everyone who has improved FluentAuth on GitHub. Thank you.' => __('Everyone who has improved FluentAuth on GitHub. Thank you.', 'fluent-security'),
             'Everything' => __('Everything', 'fluent-security'),
             'Everything here is off, so a password alone signs anyone in.' => __('Everything here is off, so a password alone signs anyone in.', 'fluent-security'),
             'Everything looks good' => __('Everything looks good', 'fluent-security'),
@@ -483,13 +456,15 @@ class TransStrings
             'File integrity scans and alerts' => __('File integrity scans and alerts', 'fluent-security'),
             'File monitoring' => __('File monitoring', 'fluent-security'),
             'Files' => __('Files', 'fluent-security'),
-            'Files have changed since your snapshot' => __('Files have changed since your snapshot', 'fluent-security'),
             'Filled in from your own visit. Check it, then save.' => __('Filled in from your own visit. Check it, then save.', 'fluent-security'),
+            'Filled in with your account details. Links and codes are examples.' => __('Filled in with your account details. Links and codes are examples.', 'fluent-security'),
             'Fills in the fields below from your own visit. Nothing changes until you save.' => __('Fills in the fields below from your own visit. Nothing changes until you save.', 'fluent-security'),
             'Filter by category' => __('Filter by category', 'fluent-security'),
             'Finding status' => __('Finding status', 'fluent-security'),
             'Findings' => __('Findings', 'fluent-security'),
             'Findings you have set aside. Restore one to see it in the list again.' => __('Findings you have set aside. Restore one to see it in the list again.', 'fluent-security'),
+            /* translators: %s is the plugin's version number */
+            'FluentAuth version %s' => __('FluentAuth version %s', 'fluent-security'),
             'Folder' => __('Folder', 'fluent-security'),
             'Folders WordPress did not put here' => __('Folders WordPress did not put here', 'fluent-security'),
             'Font Style' => __('Font Style', 'fluent-security'),
@@ -502,6 +477,7 @@ class TransStrings
             'Forms' => __('Forms', 'fluent-security'),
             'Forwarding headers' => __('Forwarding headers', 'fluent-security'),
             'Found changes' => __('Found changes', 'fluent-security'),
+            'Free on WordPress.org. Each one installs in a click.' => __('Free on WordPress.org. Each one installs in a click.', 'fluent-security'),
             'Friday' => __('Friday', 'fluent-security'),
             'From address' => __('From address', 'fluent-security'),
             'From name' => __('From name', 'fluent-security'),
@@ -529,12 +505,14 @@ class TransStrings
             'Google, GitHub and Facebook sign-in' => __('Google, GitHub and Facebook sign-in', 'fluent-security'),
             'Header that carries the visitor\'s address' => __('Header that carries the visitor\'s address', 'fluent-security'),
             'Header your proxy puts the visitor\'s address in' => __('Header your proxy puts the visitor\'s address in', 'fluent-security'),
+            'Help and feedback' => __('Help and feedback', 'fluent-security'),
             'Hide' => __('Hide', 'fluent-security'),
             'Hide details' => __('Hide details', 'fluent-security'),
             'Hide the setup steps' => __('Hide the setup steps', 'fluent-security'),
             'Hide the side panel' => __('Hide the side panel', 'fluent-security'),
             'Hide usernames from the public' => __('Hide usernames from the public', 'fluent-security'),
             'How long logs are kept, and which roles can open wp-admin.' => __('How long logs are kept, and which roles can open wp-admin.', 'fluent-security'),
+            'How long people stay signed in before they must sign in again.' => __('How long people stay signed in before they must sign in again.', 'fluent-security'),
             'How many wrong passwords one IP address gets before it is blocked.' => __('How many wrong passwords one IP address gets before it is blocked.', 'fluent-security'),
             'How often' => __('How often', 'fluent-security'),
             'How the plugin tells one visitor from another. Most sites can leave this alone; it matters when traffic reaches your site through a proxy.' => __('How the plugin tells one visitor from another. Most sites can leave this alone; it matters when traffic reaches your site through a proxy.', 'fluent-security'),
@@ -549,6 +527,10 @@ class TransStrings
             /* translators: %s is the HTTP header name the visitor IP is read from, or Automatic */
             'IP header: %s' => __('IP header: %s', 'fluent-security'),
             'IP rules are switched off in wp-config.php' => __('IP rules are switched off in wp-config.php', 'fluent-security'),
+            /* translators: %s is a number field for days */
+            'If Remember Me is off, sign people out after %s days' => __('If Remember Me is off, sign people out after %s days', 'fluent-security'),
+            /* translators: %s is a number field for days */
+            'If Remember Me is on, keep people signed in for %s days' => __('If Remember Me is on, keep people signed in for %s days', 'fluent-security'),
             /* translators: %s is a line of PHP code to paste into wp-config.php */
             'If the allowed list is ever emptied, this restriction stops applying instead of locking everyone out. Adding %s to wp-config.php switches it off, along with the block list.' => __('If the allowed list is ever emptied, this restriction stops applying instead of locking everyone out. Adding %s to wp-config.php switches it off, along with the block list.', 'fluent-security'),
             'If this was not you, change the password on that account now.' => __('If this was not you, change the password on that account now.', 'fluent-security'),
@@ -565,6 +547,7 @@ class TransStrings
             'In front of this site' => __('In front of this site', 'fluent-security'),
             'In wp-config.php the secret stays out of the database and out of any database backup.' => __('In wp-config.php the secret stays out of the database and out of any database backup.', 'fluent-security'),
             'Install FluentSMTP' => __('Install FluentSMTP', 'fluent-security'),
+            'Install and activate' => __('Install and activate', 'fluent-security'),
             'Installed plugins and themes, with their version numbers' => __('Installed plugins and themes, with their version numbers', 'fluent-security'),
             'It is on, but no role has been picked.' => __('It is on, but no role has been picked.', 'fluent-security'),
             'Italic' => __('Italic', 'fluent-security'),
@@ -580,6 +563,7 @@ class TransStrings
             'Last changed (UTC)' => __('Last changed (UTC)', 'fluent-security'),
             'Last file check' => __('Last file check', 'fluent-security'),
             'Last file scan' => __('Last file scan', 'fluent-security'),
+            'Last used' => __('Last used', 'fluent-security'),
             /* translators: %1$s is the date and time, %2$s the user's name */
             'Last used %1$s by %2$s' => __('Last used %1$s by %2$s', 'fluent-security'),
             /* translators: %s is the date and time the action was last run, by a scheduled task or WP-CLI */
@@ -589,6 +573,7 @@ class TransStrings
             'Learn More' => __('Learn More', 'fluent-security'),
             'Learn more' => __('Learn more', 'fluent-security'),
             'Leave "Skip future security rule challenges" off. You do not need it.' => __('Leave "Skip future security rule challenges" off. You do not need it.', 'fluent-security'),
+            'Leave a review on WordPress.org' => __('Leave a review on WordPress.org', 'fluent-security'),
             'Leave empty to offer it to everyone.' => __('Leave empty to offer it to everyone.', 'fluent-security'),
             'Leave empty to use the site\'s admin email address.' => __('Leave empty to use the site\'s admin email address.', 'fluent-security'),
             'Leave this as the default and they go where everyone else does.' => __('Leave this as the default and they go where everyone else does.', 'fluent-security'),
@@ -599,6 +584,9 @@ class TransStrings
             'Lets people request a reset link and choose a new password.' => __('Lets people request a reset link and choose a new password.', 'fluent-security'),
             'Light' => __('Light', 'fluent-security'),
             'Link address' => __('Link address', 'fluent-security'),
+            'LinkedIn' => __('LinkedIn', 'fluent-security'),
+            'LinkedIn Client ID' => __('LinkedIn Client ID', 'fluent-security'),
+            'LinkedIn Client Secret' => __('LinkedIn Client Secret', 'fluent-security'),
             'Loading file…' => __('Loading file…', 'fluent-security'),
             'Loading setup' => __('Loading setup', 'fluent-security'),
             'Loading…' => __('Loading…', 'fluent-security'),
@@ -618,6 +606,7 @@ class TransStrings
             'Login only' => __('Login only', 'fluent-security'),
             'Login page' => __('Login page', 'fluent-security'),
             'Login page design' => __('Login page design', 'fluent-security'),
+            'Login security for WordPress, from the people who make it.' => __('Login security for WordPress, from the people who make it.', 'fluent-security'),
             'Login, registration and password reset in one form. Visitors switch between them with a link.' => __('Login, registration and password reset in one form. Visitors switch between them with a link.', 'fluent-security'),
             'Login/Signup Forms' => __('Login/Signup Forms', 'fluent-security'),
             'Logo' => __('Logo', 'fluent-security'),
@@ -627,6 +616,7 @@ class TransStrings
             'Looks like' => __('Looks like', 'fluent-security'),
             'Lost your password?' => __('Lost your password?', 'fluent-security'),
             'Magic Login' => __('Magic Login', 'fluent-security'),
+            'Magic links follow this choice too. On a login form, people can still uncheck the box.' => __('Magic links follow this choice too. On a login form, people can still uncheck the box.', 'fluent-security'),
             'Magic login' => __('Magic login', 'fluent-security'),
             'Make it required' => __('Make it required', 'fluent-security'),
             'Manage on their profile' => __('Manage on their profile', 'fluent-security'),
@@ -643,14 +633,17 @@ class TransStrings
             'More' => __('More', 'fluent-security'),
             'More actions for this file' => __('More actions for this file', 'fluent-security'),
             'More actions for this folder' => __('More actions for this folder', 'fluent-security'),
+            'More from the same team' => __('More from the same team', 'fluent-security'),
             'Move down' => __('Move down', 'fluent-security'),
             'Move up' => __('Move up', 'fluent-security'),
             'Must-Use Plugins' => __('Must-Use Plugins', 'fluent-security'),
             'My host confirmed this is patched' => __('My host confirmed this is patched', 'fluent-security'),
+            'Needs an app from the LinkedIn Developer Portal.' => __('Needs an app from the LinkedIn Developer Portal.', 'fluent-security'),
             'Needs an app from the Meta developer dashboard.' => __('Needs an app from the Meta developer dashboard.', 'fluent-security'),
             'Needs an app from your GitHub developer settings.' => __('Needs an app from your GitHub developer settings.', 'fluent-security'),
             'Needs an app you create in Google Cloud Console.' => __('Needs an app you create in Google Cloud Console.', 'fluent-security'),
             'Needs attention' => __('Needs attention', 'fluent-security'),
+            'Never' => __('Never', 'fluent-security'),
             /* translators: %s is an IP address */
             'Never lock out %s' => __('Never lock out %s', 'fluent-security'),
             'New' => __('New', 'fluent-security'),
@@ -688,8 +681,10 @@ class TransStrings
             'Nobody has set up two-factor sign-in yet' => __('Nobody has set up two-factor sign-in yet', 'fluent-security'),
             'Nobody is locked out by this. Setting up an app or a passkey stays optional until you make it required in Settings.' => __('Nobody is locked out by this. Setting up an app or a passkey stays optional until you make it required in Settings.', 'fluent-security'),
             'Nobody is required' => __('Nobody is required', 'fluent-security'),
+            'Nobody on this site has an application password.' => __('Nobody on this site has an application password.', 'fluent-security'),
             'Nobody yet' => __('Nobody yet', 'fluent-security'),
             'None' => __('None', 'fluent-security'),
+            'None of these can sign in right now. They will work again if application passwords are turned back on.' => __('None of these can sign in right now. They will work again if application passwords are turned back on.', 'fluent-security'),
             'None of your plugins come from WordPress.org, so there is nothing to compare them with.' => __('None of your plugins come from WordPress.org, so there is nothing to compare them with.', 'fluent-security'),
             'None of your themes come from WordPress.org, so there is nothing to compare them with.' => __('None of your themes come from WordPress.org, so there is nothing to compare them with.', 'fluent-security'),
             'Not a sign-in' => __('Not a sign-in', 'fluent-security'),
@@ -702,6 +697,8 @@ class TransStrings
             'Not set up' => __('Not set up', 'fluent-security'),
             'Not set up yet' => __('Not set up yet', 'fluent-security'),
             'Not sure?' => __('Not sure?', 'fluent-security'),
+            /* translators: %d is a number of days */
+            'Not used in %d days' => __('Not used in %d days', 'fluent-security'),
             'Not watched' => __('Not watched', 'fluent-security'),
             'Nothing' => __('Nothing', 'fluent-security'),
             'Nothing detected' => __('Nothing detected', 'fluent-security'),
@@ -712,6 +709,7 @@ class TransStrings
             'Nothing is saved until you review and apply it at the end.' => __('Nothing is saved until you review and apply it at the end.', 'fluent-security'),
             'Nothing is watching these files yet' => __('Nothing is watching these files yet', 'fluent-security'),
             'Nothing matches that search' => __('Nothing matches that search', 'fluent-security'),
+            'Nothing matches.' => __('Nothing matches.', 'fluent-security'),
             'Nothing needs attention' => __('Nothing needs attention', 'fluent-security'),
             'Nothing picked here, so this line is ignored.' => __('Nothing picked here, so this line is ignored.', 'fluent-security'),
             'Nothing to require yet' => __('Nothing to require yet', 'fluent-security'),
@@ -761,7 +759,9 @@ class TransStrings
             'Passkeys are on, but no role has been picked.' => __('Passkeys are on, but no role has been picked.', 'fluent-security'),
             'Passkeys only work on https sites. Move this site to https and come back.' => __('Passkeys only work on https sites. Move this site to https and come back.', 'fluent-security'),
             'Password' => __('Password', 'fluent-security'),
+            'Password name' => __('Password name', 'fluent-security'),
             'Password reset' => __('Password reset', 'fluent-security'),
+            'Passwords that apps and services use to sign in as one of your users. Revoke any you do not recognise.' => __('Passwords that apps and services use to sign in as one of your users. Revoke any you do not recognise.', 'fluent-security'),
             'Paste one into a page. Add redirect_to=\'your URL\' to any of them to choose where people land afterwards.' => __('Paste one into a page. Add redirect_to=\'your URL\' to any of them to choose where people land afterwards.', 'fluent-security'),
             'Paste the connection details here' => __('Paste the connection details here', 'fluent-security'),
             'Paste the key from your email' => __('Paste the key from your email', 'fluent-security'),
@@ -795,6 +795,7 @@ class TransStrings
             'Ran' => __('Ran', 'fluent-security'),
             'Re-Enter Password' => __('Re-Enter Password', 'fluent-security'),
             'Re-encrypt' => __('Re-encrypt', 'fluent-security'),
+            'Read the documentation' => __('Read the documentation', 'fluent-security'),
             'Ready' => __('Ready', 'fluent-security'),
             'Ready to apply' => __('Ready to apply', 'fluent-security'),
             'Recent activity' => __('Recent activity', 'fluent-security'),
@@ -850,6 +851,7 @@ class TransStrings
             'Replaces the standard WordPress login screen with one you design.' => __('Replaces the standard WordPress login screen with one you design.', 'fluent-security'),
             'Reply-to address' => __('Reply-to address', 'fluent-security'),
             'Reply-to name' => __('Reply-to name', 'fluent-security'),
+            'Report a problem on GitHub' => __('Report a problem on GitHub', 'fluent-security'),
             'Require two-factor for administrators' => __('Require two-factor for administrators', 'fluent-security'),
             'Required, not set up' => __('Required, not set up', 'fluent-security'),
             'Reset' => __('Reset', 'fluent-security'),
@@ -867,7 +869,14 @@ class TransStrings
             'Review sign-in settings' => __('Review sign-in settings', 'fluent-security'),
             'Review the findings below to decide what applies to your site.' => __('Review the findings below to decide what applies to your site.', 'fluent-security'),
             'Review the security checklist' => __('Review the security checklist', 'fluent-security'),
+            'Review the setting' => __('Review the setting', 'fluent-security'),
             'Review these findings, starting with the highest priority.' => __('Review these findings, starting with the highest priority.', 'fluent-security'),
+            'Revoke' => __('Revoke', 'fluent-security'),
+            /* translators: %s is how many application passwords will be revoked */
+            "Revoke %s unused application password?\x00Revoke %s unused application passwords?" => self::pluralForms(_n_noop('Revoke %s unused application password?', 'Revoke %s unused application passwords?', 'fluent-security')),
+            /* translators: %s is how many unused application passwords the button revokes */
+            "Revoke the %s unused\x00Revoke the %s unused" => self::pluralForms(_n_noop('Revoke the %s unused', 'Revoke the %s unused', 'fluent-security')),
+            'Revoke this application password?' => __('Revoke this application password?', 'fluent-security'),
             'Role' => __('Role', 'fluent-security'),
             'Roles' => __('Roles', 'fluent-security'),
             'Roles allowed to set one up' => __('Roles allowed to set one up', 'fluent-security'),
@@ -898,6 +907,7 @@ class TransStrings
             'Search by username, IP address or how they signed in. Press Enter to search.' => __('Search by username, IP address or how they signed in. Press Enter to search.', 'fluent-security'),
             'Search checks' => __('Search checks', 'fluent-security'),
             'Search settings and pages' => __('Search settings and pages', 'fluent-security'),
+            'Search user or password name' => __('Search user or password name', 'fluent-security'),
             'Secret key' => __('Secret key', 'fluent-security'),
             'Security' => __('Security', 'fluent-security'),
             'Security Findings' => __('Security Findings', 'fluent-security'),
@@ -908,6 +918,7 @@ class TransStrings
             'Security setup' => __('Security setup', 'fluent-security'),
             'Security status' => __('Security status', 'fluent-security'),
             'See all settings' => __('See all settings', 'fluent-security'),
+            'See the contributors on GitHub' => __('See the contributors on GitHub', 'fluent-security'),
             'See which users have one, and turn it off for anyone who has lost their phone.' => __('See which users have one, and turn it off for anyone who has lost their phone.', 'fluent-security'),
             'See who has set one up' => __('See who has set one up', 'fluent-security'),
             'Send particular people somewhere else instead.' => __('Send particular people somewhere else instead.', 'fluent-security'),
@@ -942,14 +953,14 @@ class TransStrings
             'Shortcodes' => __('Shortcodes', 'fluent-security'),
             'Shortcodes for front-end auth forms' => __('Shortcodes for front-end auth forms', 'fluent-security'),
             /* translators: %s is the number of detail lines under this finding */
-            'Show %s detail' => __('Show %s detail', 'fluent-security'),
-            /* translators: %s is the number of detail lines under this finding */
-            'Show %s details' => __('Show %s details', 'fluent-security'),
+            "Show %s detail\x00Show %s details" => self::pluralForms(_n_noop('Show %s detail', 'Show %s details', 'fluent-security')),
             /* translators: %s is the number of plugins or themes hidden from the list */
-            'Show %s more' => __('Show %s more', 'fluent-security'),
+            "Show %s more\x00Show %s more" => self::pluralForms(_n_noop('Show %s more', 'Show %s more', 'fluent-security')),
             'Show fewer' => __('Show fewer', 'fluent-security'),
             'Show the link form first' => __('Show the link form first', 'fluent-security'),
             'Show the side panel' => __('Show the side panel', 'fluent-security'),
+            /* translators: %s is the most users this screen reads */
+            'Showing the first %s users who have an application password. There are more.' => __('Showing the first %s users who have an application password. There are more.', 'fluent-security'),
             'Showing the last loaded results. Use Recheck to try again.' => __('Showing the last loaded results. Use Recheck to try again.', 'fluent-security'),
             /* translators: %1$s is the number of failed sign-in attempts, %2$s the number of minutes */
             'Shown after %1$s failed attempts within %2$s minutes.' => __('Shown after %1$s failed attempts within %2$s minutes.', 'fluent-security'),
@@ -965,6 +976,7 @@ class TransStrings
             'Sign-in methods' => __('Sign-in methods', 'fluent-security'),
             /* translators: %s is a comma-separated list of user roles whose sign-ins trigger an alert */
             'Sign-ins by: %s' => __('Sign-ins by: %s', 'fluent-security'),
+            'Sign-ins with Google, GitHub, Facebook or a passkey always use this length. So do new accounts after sign-up.' => __('Sign-ins with Google, GitHub, Facebook or a passkey always use this length. So do new accounts after sign-up.', 'fluent-security'),
             'Signing in ends at the password' => __('Signing in ends at the password', 'fluent-security'),
             'Signing in from an emailed link instead of a password.' => __('Signing in from an emailed link instead of a password.', 'fluent-security'),
             'Signing up' => __('Signing up', 'fluent-security'),
@@ -979,7 +991,6 @@ class TransStrings
             'Social Login Settings' => __('Social Login Settings', 'fluent-security'),
             'Social login' => __('Social login', 'fluent-security'),
             'Some files differ from the official copies on WordPress.org' => __('Some files differ from the official copies on WordPress.org', 'fluent-security'),
-            'Some plugins or themes are on versions WordPress.org has never released' => __('Some plugins or themes are on versions WordPress.org has never released', 'fluent-security'),
             'Some sign-in methods are off' => __('Some sign-in methods are off', 'fluent-security'),
             /* translators: %s is the site name */
             'Someone just signed in to %s.' => __('Someone just signed in to %s.', 'fluent-security'),
@@ -990,6 +1001,7 @@ class TransStrings
             'Start with the items marked Action needed.' => __('Start with the items marked Action needed.', 'fluent-security'),
             'Status' => __('Status', 'fluent-security'),
             'Stay updated' => __('Stay updated', 'fluent-security'),
+            'Staying Signed In' => __('Staying Signed In', 'fluent-security'),
             /* translators: %1$s is the current step number, %2$s the total number of steps */
             'Step %1$s of %2$s' => __('Step %1$s of %2$s', 'fluent-security'),
             'Stop bots from signing up, logging in and asking for password resets.' => __('Stop bots from signing up, logging in and asking for password resets.', 'fluent-security'),
@@ -1027,7 +1039,7 @@ class TransStrings
             'Text size' => __('Text size', 'fluent-security'),
             'That does not look like an email address.' => __('That does not look like an email address.', 'fluent-security'),
             /* translators: %s is the number of application passwords on this site */
-            'The %s application password on this site will be deleted for good.' => __('The %s application password on this site will be deleted for good.', 'fluent-security'),
+            "The %s application password on this site will be deleted for good.\x00All %s application passwords on this site will be deleted for good." => self::pluralForms(_n_noop('The %s application password on this site will be deleted for good.', 'All %s application passwords on this site will be deleted for good.', 'fluent-security')),
             /* translators: %s is the name of the PHP constant in wp-config.php that holds the encryption key */
             'The %s line is no longer in your wp-config.php. Put the same line back, with the same value, and every authenticator app will work again. Do you have the old value but not the line? Then add a new key line first. After that, come back here to move the data across.' => __('The %s line is no longer in your wp-config.php. Put the same line back, with the same value, and every authenticator app will work again. Do you have the old value but not the line? Then add a new key line first. After that, come back here to move the data across.', 'fluent-security'),
             /* translators: %s is the name of the PHP constant in wp-config.php that holds the encryption key */
@@ -1035,6 +1047,7 @@ class TransStrings
             'The Recommendations tab has optional extras you can look at.' => __('The Recommendations tab has optional extras you can look at.', 'fluent-security'),
             'The addresses your proxy connects from, usually listed in your host\'s documentation. One per line; a range like 10.0.0.0/8 works too.' => __('The addresses your proxy connects from, usually listed in your host\'s documentation. One per line; a range like 10.0.0.0/8 works too.', 'fluent-security'),
             'The app data goes back to being stored unencrypted. Nobody has to set anything up again.' => __('The app data goes back to being stored unencrypted. Nobody has to set anything up again.', 'fluent-security'),
+            'The built-in email' => __('The built-in email', 'fluent-security'),
             'The built-in email goes out unchanged. Switch to Your own to write it yourself.' => __('The built-in email goes out unchanged. Switch to Your own to write it yourself.', 'fluent-security'),
             'The card the message sits on.' => __('The card the message sits on.', 'fluent-security'),
             'The check could not load. The site key may be wrong, or this domain is not added to the widget in Cloudflare.' => __('The check could not load. The site key may be wrong, or this domain is not added to the widget in Cloudflare.', 'fluent-security'),
@@ -1064,20 +1077,18 @@ class TransStrings
             'The sign-in button itself.' => __('The sign-in button itself.', 'fluent-security'),
             'The signup shortcode and the WordPress registration page.' => __('The signup shortcode and the WordPress registration page.', 'fluent-security'),
             'The small print below the message.' => __('The small print below the message.', 'fluent-security'),
+            'The team, help links and our other plugins' => __('The team, help links and our other plugins', 'fluent-security'),
             'The text under the heading, and the field labels.' => __('The text under the heading, and the field labels.', 'fluent-security'),
             'The text under the heading.' => __('The text under the heading.', 'fluent-security'),
             'Theme' => __('Theme', 'fluent-security'),
             /* translators: %s is the selected color theme (Light, Dark or System) */
             'Theme: %s' => __('Theme: %s', 'fluent-security'),
             'Themes' => __('Themes', 'fluent-security'),
+            'There are no application passwords you can manage.' => __('There are no application passwords you can manage.', 'fluent-security'),
             /* translators: %s is the number of administrators on this site */
-            'There are %s administrators on this site.' => __('There are %s administrators on this site.', 'fluent-security'),
+            "There is %s administrator on this site.\x00There are %s administrators on this site." => self::pluralForms(_n_noop('There is %s administrator on this site.', 'There are %s administrators on this site.', 'fluent-security')),
             /* translators: %s is the number of signed-in sessions on this site */
-            'There are %s open sessions and no application passwords, so nothing here is permanent. Everyone just signs in again.' => __('There are %s open sessions and no application passwords, so nothing here is permanent. Everyone just signs in again.', 'fluent-security'),
-            /* translators: %s is the number of administrators on this site */
-            'There is %s administrator on this site.' => __('There is %s administrator on this site.', 'fluent-security'),
-            /* translators: %s is the number of signed-in sessions on this site */
-            'There is %s open session and no application passwords, so nothing here is permanent. Everyone just signs in again.' => __('There is %s open session and no application passwords, so nothing here is permanent. Everyone just signs in again.', 'fluent-security'),
+            "There is %s open session and no application passwords, so nothing here is permanent. Everyone just signs in again.\x00There are %s open sessions and no application passwords, so nothing here is permanent. Everyone just signs in again." => self::pluralForms(_n_noop('There is %s open session and no application passwords, so nothing here is permanent. Everyone just signs in again.', 'There are %s open sessions and no application passwords, so nothing here is permanent. Everyone just signs in again.', 'fluent-security')),
             'There is no official copy of these to compare against. Open each one and look for anything you did not put there.' => __('There is no official copy of these to compare against. Open each one and look for anything you did not put there.', 'fluent-security'),
             'These addresses are never locked out after too many failed logins.' => __('These addresses are never locked out after too many failed logins.', 'fluent-security'),
             'These addresses are not on this site, so nobody is sent to them. People land on the dashboard instead. Change them to an address on this site, or a path such as /members/.' => __('These addresses are not on this site, so nobody is sent to them. People land on the dashboard instead. Change them to an address on this site, or a path such as /members/.', 'fluent-security'),
@@ -1104,9 +1115,7 @@ class TransStrings
             'This email is not sent at all. Nobody is told when the event happens.' => __('This email is not sent at all. Nobody is told when the event happens.', 'fluent-security'),
             'This emails a link. It does not stop the old password working until somebody uses it, so do step 1 first.' => __('This emails a link. It does not stop the old password working until somebody uses it, so do step 1 first.', 'fluent-security'),
             /* translators: %s is the number of administrators */
-            'This emails a password reset link to %s administrator. Send it?' => __('This emails a password reset link to %s administrator. Send it?', 'fluent-security'),
-            /* translators: %s is the number of administrators */
-            'This emails a password reset link to %s administrators. Send it?' => __('This emails a password reset link to %s administrators. Send it?', 'fluent-security'),
+            "This emails a password reset link to %s administrator. Send it?\x00This emails a password reset link to %s administrators. Send it?" => self::pluralForms(_n_noop('This emails a password reset link to %s administrator. Send it?', 'This emails a password reset link to %s administrators. Send it?', 'fluent-security')),
             'This emails a password reset link to every user on this site. Send it?' => __('This emails a password reset link to every user on this site. Send it?', 'fluent-security'),
             'This has to be added by hand' => __('This has to be added by hand', 'fluent-security'),
             'This hides the finding without fixing anything. You can bring it back from the Dismissed tab.' => __('This hides the finding without fixing anything. You can bring it back from the Dismissed tab.', 'fluent-security'),
@@ -1115,9 +1124,7 @@ class TransStrings
             'This only skips the lockout. Two-factor still applies and every attempt is still logged.' => __('This only skips the lockout. Two-factor still applies and every attempt is still logged.', 'fluent-security'),
             'This records things as they are now. You will hear about it again only if something changes.' => __('This records things as they are now. You will hear about it again only if something changes.', 'fluent-security'),
             /* translators: %s is the number of plugins and themes to reinstall */
-            'This reinstalls %s plugin or theme from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.' => __('This reinstalls %s plugin or theme from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.', 'fluent-security'),
-            /* translators: %s is the number of plugins and themes to reinstall */
-            'This reinstalls %s plugins and themes from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.' => __('This reinstalls %s plugins and themes from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.', 'fluent-security'),
+            "This reinstalls %s plugin or theme from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.\x00This reinstalls %s plugins and themes from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first." => self::pluralForms(_n_noop('This reinstalls %s plugin or theme from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.', 'This reinstalls %s plugins and themes from WordPress.org, one after another, moving any file that is not part of the official copy to quarantine first.', 'fluent-security')),
             'This request carried the kind of information a proxy adds, but anyone can send that, so it proves nothing. Only list a proxy below if you know one is there.' => __('This request carried the kind of information a proxy adds, but anyone can send that, so it proves nothing. Only list a proxy below if you know one is there.', 'fluent-security'),
             'This server cannot encrypt' => __('This server cannot encrypt', 'fluent-security'),
             'This site cannot use passkeys yet' => __('This site cannot use passkeys yet', 'fluent-security'),
@@ -1139,9 +1146,7 @@ class TransStrings
             'To: %s' => __('To: %s', 'fluent-security'),
             'Today' => __('Today', 'fluent-security'),
             /* translators: %s is the number of minutes */
-            'Too many failed attempts. Try again in %s minute.' => __('Too many failed attempts. Try again in %s minute.', 'fluent-security'),
-            /* translators: %s is the number of minutes */
-            'Too many failed attempts. Try again in %s minutes.' => __('Too many failed attempts. Try again in %s minutes.', 'fluent-security'),
+            "Too many failed attempts. Try again in %s minute.\x00Too many failed attempts. Try again in %s minutes." => self::pluralForms(_n_noop('Too many failed attempts. Try again in %s minute.', 'Too many failed attempts. Try again in %s minutes.', 'fluent-security')),
             'Top sources of failed & blocked attempts' => __('Top sources of failed & blocked attempts', 'fluent-security'),
             'Top sources of failed and blocked attempts' => __('Top sources of failed and blocked attempts', 'fluent-security'),
             'Totals for the selected period' => __('Totals for the selected period', 'fluent-security'),
@@ -1174,6 +1179,7 @@ class TransStrings
             'Under Hostnames, add the address of this site:' => __('Under Hostnames, add the address of this site:', 'fluent-security'),
             'Under Widget Mode, choose Managed. It is the recommended mode. Choose Invisible if you do not want visitors to see anything.' => __('Under Widget Mode, choose Managed. It is the recommended mode. Choose Invisible if you do not want visitors to see anything.', 'fluent-security'),
             'Underline' => __('Underline', 'fluent-security'),
+            'Unused' => __('Unused', 'fluent-security'),
             'Update PHP on your server' => __('Update PHP on your server', 'fluent-security'),
             'Update record' => __('Update record', 'fluent-security'),
             'Update snapshot' => __('Update snapshot', 'fluent-security'),
@@ -1199,6 +1205,7 @@ class TransStrings
             'Users in these roles cannot sign in until they have set one up. Leave it empty and it stays optional for everyone.' => __('Users in these roles cannot sign in until they have set one up. Leave it empty and it stays optional for everyone.', 'fluent-security'),
             /* translators: %s is the name of the PHP constant in wp-config.php that holds the encryption key */
             'Uses the %s value in your wp-config.php. Keep a copy of that value somewhere safe.' => __('Uses the %s value in your wp-config.php. Keep a copy of that value somewhere safe.', 'fluent-security'),
+            "Verb: go to the plugin\x04Open" => _x('Open', 'Verb: go to the plugin', 'fluent-security'),
             'Verification code' => __('Verification code', 'fluent-security'),
             'Verify' => __('Verify', 'fluent-security'),
             'Verify email addresses on signup' => __('Verify email addresses on signup', 'fluent-security'),
@@ -1206,6 +1213,7 @@ class TransStrings
             'View' => __('View', 'fluent-security'),
             'View File' => __('View File', 'fluent-security'),
             'View instructions' => __('View instructions', 'fluent-security'),
+            'View on WordPress.org' => __('View on WordPress.org', 'fluent-security'),
             'View recommendations' => __('View recommendations', 'fluent-security'),
             'View security checks' => __('View security checks', 'fluent-security'),
             'Visitor IP' => __('Visitor IP', 'fluent-security'),
@@ -1217,15 +1225,12 @@ class TransStrings
             /* translators: %1$s is the number of files watched, %2$s the total files in this plugin or theme */
             'Watching %1$s of %2$s' => __('Watching %1$s of %2$s', 'fluent-security'),
             /* translators: %s is the number of must-use plugin files being watched */
-            'Watching %s file' => __('Watching %s file', 'fluent-security'),
+            "Watching %s file\x00Watching %s files" => self::pluralForms(_n_noop('Watching %s file', 'Watching %s files', 'fluent-security')),
             /* translators: %s is the number of files, already formatted with thousands separators */
-            'Watching %s file against your snapshot' => __('Watching %s file against your snapshot', 'fluent-security'),
-            /* translators: %s is the number of must-use plugin files being watched */
-            'Watching %s files' => __('Watching %s files', 'fluent-security'),
-            /* translators: %s is the number of files, already formatted with thousands separators */
-            'Watching %s files against your snapshot' => __('Watching %s files against your snapshot', 'fluent-security'),
+            "Watching %s file against your snapshot\x00Watching %s files against your snapshot" => self::pluralForms(_n_noop('Watching %s file against your snapshot', 'Watching %s files against your snapshot', 'fluent-security')),
             'We have emailed you a code. It expires in a few minutes.' => __('We have emailed you a code. It expires in a few minutes.', 'fluent-security'),
             'We sent a code to that address. Enter it to confirm the address is yours.' => __('We sent a code to that address. Enter it to confirm the address is yours.', 'fluent-security'),
+            'Websites' => __('Websites', 'fluent-security'),
             'Wednesday' => __('Wednesday', 'fluent-security'),
             'What it never sends' => __('What it never sends', 'fluent-security'),
             'What needs doing on this site' => __('What needs doing on this site', 'fluent-security'),
@@ -1250,6 +1255,7 @@ class TransStrings
             'Who gets the second step' => __('Who gets the second step', 'fluent-security'),
             'Who has set up an authenticator app' => __('Who has set up an authenticator app', 'fluent-security'),
             'Who it applies to' => __('Who it applies to', 'fluent-security'),
+            'Who uses them, and which nobody uses any more' => __('Who uses them, and which nobody uses any more', 'fluent-security'),
             'With changes' => __('With changes', 'fluent-security'),
             'With emailed codes on, these roles get a code at every sign-in. With an app on, they are invited to set one up after signing in.' => __('With emailed codes on, these roles get a code at every sign-in. With an app on, they are invited to set one up after signing in.', 'fluent-security'),
             'With this off, WordPress decides where people go, which is usually the dashboard.' => __('With this off, WordPress decides where people go, which is usually the dashboard.', 'fluent-security'),
@@ -1260,7 +1266,7 @@ class TransStrings
             'WordPress %s' => __('WordPress %s', 'fluent-security'),
             'WordPress Core' => __('WordPress Core', 'fluent-security'),
             'WordPress cannot write to your wp-config.php, which is normal on managed hosting. The line has to be added by hand.' => __('WordPress cannot write to your wp-config.php, which is normal on managed hosting. The line has to be added by hand.', 'fluent-security'),
-            'WordPress default' => __('WordPress default', 'fluent-security'),
+            'WordPress sends this as plain text. It is filled in with your account details, and the links are examples.' => __('WordPress sends this as plain text. It is filled in with your account details, and the links are examples.', 'fluent-security'),
             'Worth doing next' => __('Worth doing next', 'fluent-security'),
             'Yes, Remove' => __('Yes, Remove', 'fluent-security'),
             'Yes, Reset' => __('Yes, Reset', 'fluent-security'),
@@ -1306,8 +1312,12 @@ class TransStrings
             'Your site or company name' => __('Your site or company name', 'fluent-security'),
             'Your site will show a maintenance notice for a few seconds.' => __('Your site will show a maintenance notice for a few seconds.', 'fluent-security'),
             'Your site’s login activity and security status, in one place.' => __('Your site’s login activity and security status, in one place.', 'fluent-security'),
-            'Your subject and body below are sent instead of the WordPress default.' => __('Your subject and body below are sent instead of the WordPress default.', 'fluent-security'),
+            'Your subject and body below are sent instead of the built-in email.' => __('Your subject and body below are sent instead of the built-in email.', 'fluent-security'),
             '__2fa_conflict_blocking_desc__' => __('Two plugins cannot both finish a login, so sign-ins get stuck. Please use just one.', 'fluent-security'),
+            '__about_story_1__' => __('Most hacked WordPress sites are broken into through the login page. Someone guesses a weak password, or uses one that leaked from another website. FluentAuth protects that page. It limits login attempts, adds two-factor sign-in, magic links and social login, and keeps a log of who signed in. It also checks your files for changes.', 'fluent-security'),
+            /* translators: %1$s is the company name, %2$s to %5$s are product names; each becomes a link */
+            '__about_story_2__' => __('FluentAuth is made by %1$s. We also make %2$s, %3$s, %4$s and %5$s.', 'fluent-security'),
+            '__about_story_3__' => __('FluentAuth is free and open source. If something is broken or confusing, tell us on GitHub or in our community.', 'fluent-security'),
             /* translators: %s is the email address the key was sent to */
             '__api_key_email_sent__' => __('We just sent you an email with the API key. Please check your <b>email (%s) inbox</b> and provide the API key.', 'fluent-security'),
             /* translators: %s is a link to the privacy policy and terms and conditions */
@@ -1371,9 +1381,7 @@ class TransStrings
             /* translators: %s is the number of further changed files not counted in this list */
             'and %s more' => __('and %s more', 'fluent-security'),
             /* translators: %s is the number of further changed files not listed */
-            'and %s more file' => __('and %s more file', 'fluent-security'),
-            /* translators: %s is the number of further changed files not listed */
-            'and %s more files' => __('and %s more files', 'fluent-security'),
+            "and %s more file\x00and %s more files" => self::pluralForms(_n_noop('and %s more file', 'and %s more files', 'fluent-security')),
             'and compare it with the one above.' => __('and compare it with the one above.', 'fluent-security'),
             'attempts' => __('attempts', 'fluent-security'),
             'capability' => __('capability', 'fluent-security'),
@@ -1381,19 +1389,14 @@ class TransStrings
             /* translators: %s is how long ago, e.g. 3 days ago */
             'changed %s' => __('changed %s', 'fluent-security'),
             'click here' => __('click here', 'fluent-security'),
-            'days' => __('days', 'fluent-security'),
             'deleted' => __('deleted', 'fluent-security'),
             'e.g. 10.0.0.1, 192.168.1.0/24' => __('e.g. 10.0.0.1, 192.168.1.0/24', 'fluent-security'),
             'emailed codes' => __('emailed codes', 'fluent-security'),
-            'failed attempts within' => __('failed attempts within', 'fluent-security'),
             /* translators: %s is the number of plugins and themes with changed files */
-            'in %s plugin or theme' => __('in %s plugin or theme', 'fluent-security'),
-            /* translators: %s is the number of plugins and themes with changed files */
-            'in %s plugins and themes' => __('in %s plugins and themes', 'fluent-security'),
+            "in %s plugin or theme\x00in %s plugins and themes" => self::pluralForms(_n_noop('in %s plugin or theme', 'in %s plugins and themes', 'fluent-security')),
             'inside your network' => __('inside your network', 'fluent-security'),
             'is one of' => __('is one of', 'fluent-security'),
             'last checked' => __('last checked', 'fluent-security'),
-            'minutes' => __('minutes', 'fluent-security'),
             'modified' => __('modified', 'fluent-security'),
             'new' => __('new', 'fluent-security'),
             'new file' => __('new file', 'fluent-security'),
@@ -1417,5 +1420,61 @@ class TransStrings
             '{admin_email} is the admin email from your site\'s General Settings. Separate several addresses with commas.' => __('{admin_email} is the admin email from your site\'s General Settings. Separate several addresses with commas.', 'fluent-security'),
             '← Go to Website' => __('← Go to Website', 'fluent-security'),
         ];
+    }
+
+    /**
+     * Every translated form of a $_n() string, in the order of the site language's plural rule.
+     *
+     * @param array $noop From _n_noop()
+     * @return string[]
+     */
+    private static function pluralForms($noop)
+    {
+        $samples = self::pluralRule($noop['domain'])['samples'];
+        $forms = [];
+        foreach ($samples as $count) {
+            $forms[] = translate_nooped_plural($noop, $count, $noop['domain']);
+        }
+        return $forms;
+    }
+
+    /**
+     * The plural form index for counts 0..199 (`index`) and the first count of each form (`samples`).
+     *
+     * @param string $domain Text domain
+     * @return array{index: int[], samples: int[]}
+     */
+    public static function pluralRule($domain)
+    {
+        static $rules = [];
+        if (isset($rules[$domain])) {
+            return $rules[$domain];
+        }
+
+        $expression = 'n != 1';
+        $translations = get_translations_for_domain($domain);
+        foreach ((array) $translations->headers as $name => $value) {
+            if (strtolower($name) === 'plural-forms' && preg_match('/plural\s*=\s*(.+)$/', (string) $value, $match)) {
+                $expression = rtrim(trim($match[1]), ';');
+            }
+        }
+        try {
+            $rule = new \Plural_Forms($expression);
+        } catch (\Exception $e) {
+            $rule = new \Plural_Forms('n != 1');
+        }
+
+        $index = [];
+        $samples = [];
+        for ($count = 0; $count < 200; $count++) {
+            $form = (int) $rule->get($count);
+            $index[] = $form;
+            if (!isset($samples[$form])) {
+                $samples[$form] = $count;
+            }
+        }
+        ksort($samples);
+
+        return $rules[$domain] = ['index' => $index, 'samples' => array_values($samples)];
     }
 }
