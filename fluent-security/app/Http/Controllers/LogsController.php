@@ -55,6 +55,9 @@ class LogsController
                 $q->where('username', 'LIKE', '%' . $search . '%');
                 $q->orWhere('ip', 'LIKE', '%' . $search . '%');
                 $q->orWhere('media', 'LIKE', '%' . $search . '%');
+                $q->orWhere('description', 'LIKE', '%' . $search . '%');
+                $q->orWhere('browser', 'LIKE', '%' . $search . '%');
+                $q->orWhere('device_os', 'LIKE', '%' . $search . '%');
 
                 if ($slugs) {
                     $q->orWhereIn('media', $slugs);
@@ -215,7 +218,7 @@ class LogsController
         $wpdb->query("TRUNCATE TABLE {$wpdb->prefix}fls_auth_logs");
 
         return [
-            'message' => __('All Logs has been deleted', 'fluent-security')
+            'message' => __('All logs have been deleted.', 'fluent-security')
         ];
 
     }

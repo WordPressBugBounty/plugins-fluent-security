@@ -104,6 +104,8 @@ class Helper
 
         $defaults = [
             'disable_xmlrpc'          => 'no',
+            // Goes further than `disable_xmlrpc`, and only applies while that is on.
+            'block_xmlrpc_file'       => 'no',
             'disable_app_login'       => 'no',
             'login_try_limit'         => 5,
             'login_try_timing'        => 30,
@@ -384,7 +386,8 @@ class Helper
             'plugin_deactivated'   => __('Plugin deactivated', 'fluent-security'),
             'plugin_updated'       => __('Plugin updated', 'fluent-security'),
             'password_reset_request' => __('Password reset requested', 'fluent-security'),
-            'app_password_revoked'   => __('Application password revoked', 'fluent-security')
+            'app_password_revoked'   => __('Application password revoked', 'fluent-security'),
+            'account_created'        => __('Account created', 'fluent-security')
         ]);
     }
 
@@ -524,6 +527,30 @@ class Helper
         return (bool)apply_filters('fluent_auth/login_security_enabled', true);
     }
 
+    /**
+     * Writes a log row, cutting every value to what its column can hold.
+     *
+     * $wpdb refuses the whole row when one value does not fit, and the attempt limits count
+     * these rows. The browser name comes from the visitor and the reason can come from
+     * another plugin or a translation, so neither length is ours to assume.
+     *
+     * @param array $data
+     * @return int the row's id, 0 when it could not be written
+     */
+    public static function insertLog($data)
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'fls_auth_logs';
+
+        foreach ($data as $column => $value) {
+            $value = $wpdb->strip_invalid_text_for_column($table, $column, $value);
+            $data[$column] = is_wp_error($value) ? '' : $value;
+        }
+
+        return $wpdb->insert($table, $data) ? (int)$wpdb->insert_id : 0;
+    }
+
     public static function getSetting($key, $default = false)
     {
         $config = self::getAuthSettings();
@@ -532,6 +559,55 @@ class Helper
         }
 
         return $default;
+    }
+
+    /**
+     * For a redirect on an ordinary page that is meant for one visitor, one time.
+     *
+     * nocache_headers() alone is not enough: LiteSpeed Cache ignores it and reads the constant.
+     *
+     * @return void
+     */
+    public static function keepOutOfPageCache()
+    {
+        if (!defined('DONOTCACHEPAGE')) {
+            define('DONOTCACHEPAGE', true); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
+        }
+
+        nocache_headers();
+    }
+
+    /**
+     * Whether this request is the lost password form of wp-login.php, sent or opened.
+     *
+     * @return bool
+     */
+    public static function isLoginPageReset()
+    {
+        return did_action('login_form_lostpassword') || did_action('login_form_retrievepassword');
+    }
+
+    /**
+     * Sends a refused reset back to the form rather than adding an error to it. WordPress may
+     * have added its own for an unknown email, and that would tell which accounts exist.
+     *
+     * @param string $reason
+     * @return void
+     */
+    public static function refuseLoginPageReset($reason)
+    {
+        // Not wp_safe_redirect(), which refuses this URL where WordPress and the site have different hosts.
+        wp_redirect(add_query_arg('fls_reset', $reason, network_site_url('wp-login.php?action=lostpassword', 'login'))); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+        exit;
+    }
+
+    /**
+     * @param string $reason
+     * @return bool
+     */
+    public static function wasLoginPageResetRefused($reason)
+    {
+        return isset($_GET['fls_reset']) && $_GET['fls_reset'] === $reason; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     }
 
     public static function getIp($anonymize = false)

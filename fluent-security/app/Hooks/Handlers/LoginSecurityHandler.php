@@ -11,6 +11,12 @@ use FluentAuth\App\Services\SystemEmailService;
 class LoginSecurityHandler
 {
     /**
+     * `error_code` of a blocked row whose lockout the owner was emailed about. Kept on the row,
+     * so it goes when the lockout or the log does.
+     */
+    const BLOCKED_EMAILED = 'blocked_emailed';
+
+    /**
      * Which attempt paths already have a row for this request, keyed by attemptPath().
      * Per path, because one request can carry both: a Basic header checked at bootstrap
      * and an account password checked later. One shared flag let the first silence the
@@ -40,6 +46,9 @@ class LoginSecurityHandler
     {
         add_filter('authenticate', [$this, 'maybeCheckLoginAttempts'], 999, 3);
         add_filter('lostpassword_errors', [$this, 'maybeBlockPasswordReset'], 10, 2);
+        // After Turnstile at -1 and before Wordfence, which redirects unknown accounts at 1.
+        add_action('lostpassword_post', [$this, 'limitLoginPageReset'], 0, 2);
+        add_action('lost_password', [$this, 'explainLimitedReset'], 10, 1);
         add_action('wp_login_failed', [$this, 'logFailedAuth'], 10, 2);
         add_action('wp_login', [$this, 'logAuthSuccess'], 10, 2);
 
@@ -465,6 +474,55 @@ class LoginSecurityHandler
      */
     public function maybeBlockPasswordReset($errors, $userData)
     {
+        // Counted by limitLoginPageReset() already.
+        if (Helper::isLoginPageReset()) {
+            return $errors;
+        }
+
+        return $this->countPasswordReset($errors, $userData);
+    }
+
+    /**
+     * The same limit for wp-login.php, applied before another plugin can answer for an unknown
+     * account. Applied later, only real accounts were counted and only they saw the refusal.
+     *
+     * The user is optional: Tutor LMS, and WordPress before 5.4, fire the action without it.
+     *
+     * @param \WP_Error $errors
+     * @param \WP_User|false $userData
+     * @return void
+     */
+    public function limitLoginPageReset($errors, $userData = false)
+    {
+        if (Helper::isLoginPageReset() && $this->countPasswordReset(new \WP_Error(), $userData)->has_errors()) {
+            Helper::refuseLoginPageReset('limited');
+        }
+    }
+
+    /**
+     * @param \WP_Error $errors
+     * @return void
+     */
+    public function explainLimitedReset($errors)
+    {
+        if (Helper::wasLoginPageResetRefused('limited') && $errors instanceof \WP_Error) {
+            $errors->add('blocked', $this->resetLimitMessage());
+        }
+    }
+
+    private function resetLimitMessage()
+    {
+        /* translators: %d: minutes */
+        return sprintf(__('Too many attempts from your network. Please wait %d minutes and try again.', 'fluent-security'), (int)Helper::getSetting('login_try_timing'));
+    }
+
+    /**
+     * @param \WP_Error $errors
+     * @param \WP_User|false $userData
+     * @return \WP_Error
+     */
+    private function countPasswordReset($errors, $userData)
+    {
         if (!Helper::isLoginSecurityEnabled()) {
             return $errors;
         }
@@ -482,7 +540,13 @@ class LoginSecurityHandler
 
         $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}fls_auth_logs WHERE `ip` = %s AND `created_at` > %s AND `status` IN ('failed','blocked', 'password_reset')" . self::attemptPathSql('web'), $ip, $dateTime));
 
-        if (!$count || $count < $limit) {
+        // An office or venue sharing one allowed address. Still bounded: every request sends an email.
+        if (IpRules::isAllowed($ip)) {
+            $limit = max($limit, 50);
+        }
+
+        // An administrator sending links from the Users screen is not guessing.
+        if (current_user_can('edit_users') || !$count || $count < $limit) {
 
             $browserDetection = new \FluentAuth\App\Helpers\BrowserDetection();
 
@@ -517,13 +581,12 @@ class LoginSecurityHandler
             }
 
             // Just log here
-            flsDb()->table('fls_auth_logs')->insert($logData);
+            Helper::insertLog($logData);
 
             return $errors;
         }
 
-        /* translators: %d: minutes */
-        return new \WP_Error('blocked', sprintf(__('Too many attempts from your network. Please wait %d minutes and try again.', 'fluent-security'), $minutes));
+        return new \WP_Error('blocked', $this->resetLimitMessage());
     }
 
     /**
@@ -539,7 +602,14 @@ class LoginSecurityHandler
             $media = Helper::getLoginMedia();
         }
 
-        if (!empty($this->failedLogged[self::attemptPath($media)]) || !Helper::isLoginSecurityEnabled()) {
+        if (!Helper::isLoginSecurityEnabled()) {
+            return;
+        }
+
+        // A wrong login code always gets its row: another form's failure in the same request is not it.
+        $isWrongCode = $error->get_error_code() === TwoFaHandler::WRONG_CODE_ERROR;
+
+        if (!$isWrongCode && !empty($this->failedLogged[self::attemptPath($media)])) {
             return;
         }
 
@@ -565,8 +635,6 @@ class LoginSecurityHandler
         if ($error->get_error_code() === 'fls_turnstile_failed') {
             return;
         }
-
-        global $wpdb;
 
         $byField = 'login';
         if (is_email($username)) {
@@ -598,7 +666,7 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
     }
@@ -649,8 +717,6 @@ class LoginSecurityHandler
 
         $media = Helper::getLoginMedia();
 
-        global $wpdb;
-
         // Check if HTTP_USER_AGENT exists before accessing it
         $agent = !empty($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field($_SERVER['HTTP_USER_AGENT']) : 'Unknown User Agent';
 
@@ -670,7 +736,7 @@ class LoginSecurityHandler
             'user_id'     => $user->ID
         ];
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        Helper::insertLog($data);
 
         do_action('fluent_auth/user_login_success', $user);
 
@@ -841,7 +907,7 @@ class LoginSecurityHandler
                 continue;
             }
 
-            $wpdb->insert("{$wpdb->prefix}fls_auth_logs", [
+            Helper::insertLog([
                 'username'    => $user->user_login,
                 'created_at'  => current_time('mysql'),
                 'updated_at'  => current_time('mysql'),
@@ -926,6 +992,12 @@ class LoginSecurityHandler
                 'id' => $prev->id
             ]);
             $this->failedLogged[self::attemptPath($media)] = true;
+
+            // The attempt that started the lockout may have been a made-up name, with no email sent.
+            if ($prev->error_code !== self::BLOCKED_EMAILED) {
+                $this->maybeSendBlockedEmail($user, $username, $prev->id);
+            }
+
             return;
         }
 
@@ -941,7 +1013,7 @@ class LoginSecurityHandler
             'ip'          => $ipAddress,
             'error_code'  => 'blocked',
             'browser'     => Arr::get($browserData, 'browser_name'),
-            'device_os'   => Arr::get($browserData, 'os_family'),
+            'device_os'   => $browserDetection->getOS($agent)['os_family'],
             'description' => $reason ?: 'Blocked by Fluent Auth',
             'status'      => 'blocked',
             'media'       => $media,
@@ -952,11 +1024,19 @@ class LoginSecurityHandler
             $data['user_id'] = $user->ID;
         }
 
-        $wpdb->insert("{$wpdb->prefix}fls_auth_logs", $data);
+        $rowId = Helper::insertLog($data);
 
         $this->failedLogged[self::attemptPath($media)] = true;
 
-        $this->maybeSendBlockedEmail($user, $username);
+        /**
+         * Fires when a blocked login gets a new log row: once per lockout, and at most once per
+         * login window for an address on the block list.
+         *
+         * @param array $data The log row: ip, username, media, description (the reason), agent.
+         */
+        do_action('fluent_auth/login_blocked', $data);
+
+        $this->maybeSendBlockedEmail($user, $username, $rowId);
     }
 
     /**
@@ -1186,11 +1266,17 @@ class LoginSecurityHandler
     /**
      * @param $user \WP_User | \WP_Error
      * @param $userName string
+     * @param $rowId int The log row of this lockout.
      * @return bool
      */
-    private function maybeSendBlockedEmail($user, $userName)
+    private function maybeSendBlockedEmail($user, $userName, $rowId)
     {
         if (Helper::getSetting('notify_on_blocked') !== 'yes') {
+            return false;
+        }
+
+        // Bots mostly guess names that do not exist here.
+        if (!get_user_by('login', $userName) && !get_user_by('email', $userName)) {
             return false;
         }
 
@@ -1258,6 +1344,13 @@ class LoginSecurityHandler
 
         $headers = SystemEmailService::getEmailHeaders();
 
-        return \wp_mail($adminEmail, $subject, $body, $headers);
+        $sent = \wp_mail($adminEmail, $subject, $body, $headers);
+
+        if ($sent) {
+            global $wpdb;
+            $wpdb->update($wpdb->prefix . 'fls_auth_logs', ['error_code' => self::BLOCKED_EMAILED], ['id' => $rowId]);
+        }
+
+        return $sent;
     }
 }
