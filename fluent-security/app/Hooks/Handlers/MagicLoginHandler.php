@@ -4,6 +4,7 @@ namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Arr;
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\IpRules;
 use FluentAuth\App\Services\LoginAssets;
 use FluentAuth\App\Services\SmartCodeParser;
@@ -185,7 +186,7 @@ class MagicLoginHandler
             $loginLimit = max($loginLimit, 50);
         }
 
-        $dateTime = date('Y-m-d H:i:s', current_time('timestamp') - $timingMinutes * 60);
+        $dateTime = date('Y-m-d H:i:s', Helper::currentTime('timestamp') - $timingMinutes * 60);
 
         $existingCount = flsDb()->table('fls_login_hashes')
             ->where('ip_address', Helper::getIp())
@@ -222,7 +223,7 @@ class MagicLoginHandler
             $user = get_user_by('login', $username);
         }
 
-        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user), $user);
+        $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user) && $this->mayEmailLink($user), $user);
 
         if (!$canUseMagicLogin) {
             /*
@@ -306,7 +307,7 @@ class MagicLoginHandler
      */
     private function hasEnoughOpenLinks($user, $validity)
     {
-        $now = current_time('timestamp');
+        $now = Helper::currentTime('timestamp');
 
         return flsDb()->table('fls_login_hashes')
             ->where('user_id', $user->ID)
@@ -358,7 +359,7 @@ class MagicLoginHandler
      */
     private function recordMagicProbe()
     {
-        $now = date('Y-m-d H:i:s', current_time('timestamp'));
+        $now = date('Y-m-d H:i:s', Helper::currentTime('timestamp'));
 
         flsDb()->table('fls_login_hashes')->insert([
             'login_hash'  => 'probe-' . wp_generate_password(32, false),
@@ -484,9 +485,9 @@ class MagicLoginHandler
             'ip_address'      => Helper::getIp(),
             'created_by'      => get_current_user_id(),
             'redirect_intend' => $redirectIntend,
-            'valid_till'      => date('Y-m-d H:i:s', current_time('timestamp') + $validity * 60),
-            'created_at'      => current_time('mysql'),
-            'updated_at'      => current_time('mysql')
+            'valid_till'      => date('Y-m-d H:i:s', Helper::currentTime('timestamp') + $validity * 60),
+            'created_at'      => Helper::currentTime('mysql'),
+            'updated_at'      => Helper::currentTime('mysql')
         );
 
         $insertId = flsDb()->table('fls_login_hashes')
@@ -559,7 +560,7 @@ class MagicLoginHandler
             return false;
         }
 
-        return strtotime($row->valid_till, current_time('timestamp')) >= current_time('timestamp');
+        return strtotime($row->valid_till, Helper::currentTime('timestamp')) >= Helper::currentTime('timestamp');
     }
 
     private function renderLinkPage($isValid)
@@ -601,7 +602,7 @@ class MagicLoginHandler
                 ->update([
                     'status'             => 'already_logged_in',
                     'success_ip_address' => Helper::getIp(),
-                    'updated_at'         => current_time('mysql')
+                    'updated_at'         => Helper::currentTime('mysql')
                 ]);
             return true;
         }
@@ -622,7 +623,7 @@ class MagicLoginHandler
             return false;
         }
 
-        $currentTimeStamp = current_time('timestamp');
+        $currentTimeStamp = Helper::currentTime('timestamp');
         $validityTimestamp = strtotime($row->valid_till, $currentTimeStamp);
 
         if ($validityTimestamp < $currentTimeStamp) {
@@ -631,7 +632,7 @@ class MagicLoginHandler
                 ->where('id', $row->id)
                 ->update([
                     'status'     => 'expired',
-                    'updated_at' => current_time('mysql')
+                    'updated_at' => Helper::currentTime('mysql')
                 ]);
             return false;
         }
@@ -657,11 +658,11 @@ class MagicLoginHandler
         global $wpdb;
 
         $claimed = $wpdb->query($wpdb->prepare(
-            "UPDATE {$wpdb->prefix}fls_login_hashes
+            "UPDATE " . Helper::tablePrefix() . "fls_login_hashes
              SET status = 'used', success_ip_address = %s, updated_at = %s
              WHERE id = %d AND status = 'issued'",
             Helper::getIp(),
-            current_time('mysql'),
+            Helper::currentTime('mysql'),
             $row->id
         ));
 
@@ -738,7 +739,7 @@ class MagicLoginHandler
                     ->update([
                         'status'             => 'used',
                         'success_ip_address' => Helper::getIp(),
-                        'updated_at'         => current_time('mysql')
+                        'updated_at'         => Helper::currentTime('mysql')
                     ]);
 
                 Helper::setLoginMedia('magic_login');
@@ -794,6 +795,19 @@ class MagicLoginHandler
      * @param $user \WP_User
      * @return bool|mixed
      */
+    /**
+     * Anybody can ask for a link in somebody else's name. It points at this site's domain, and
+     * it opens the account on every site of the network.
+     *
+     * @param \WP_User $user
+     * @return bool
+     */
+    private function mayEmailLink($user)
+    {
+        return !is_multisite() || NetworkMode::sharesMainDomain(get_current_blog_id())
+            || (!is_super_admin($user->ID) && is_user_member_of_blog($user->ID));
+    }
+
     private function canUseMagic($user)
     {
         if (!$user) {
@@ -806,7 +820,7 @@ class MagicLoginHandler
             return true;
         }
 
-        return !array_intersect($restrictedRoles, array_values($user->roles));
+        return !array_intersect($restrictedRoles, Helper::rolesOf($user));
     }
 
 }

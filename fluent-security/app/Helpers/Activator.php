@@ -2,6 +2,7 @@
 
 namespace FluentAuth\App\Helpers;
 
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\TwoFa\WebAuthn\RelyingParty;
 
 class Activator
@@ -18,6 +19,16 @@ class Activator
             } else {
                 $site_ids = $wpdb->get_col("SELECT blog_id FROM $wpdb->blogs WHERE site_id = $wpdb->siteid;");
             }
+
+            // A network new to FluentAuth starts with one setup. One that had it keeps what it had.
+            if (!self::hasSetup()) {
+                update_site_option(NetworkMode::OPTION, 'yes');
+            }
+
+            if (get_site_option(NetworkMode::OPTION) === 'yes') {
+                $site_ids = [get_main_site_id()];
+            }
+
             // Install the plugin for all these sites.
             foreach ($site_ids as $site_id) {
                 switch_to_blog($site_id);
@@ -27,6 +38,22 @@ class Activator
         } else {
             self::migrate();
         }
+    }
+
+    /**
+     * Whether FluentAuth was ever active on any site of this network.
+     *
+     * @return bool
+     */
+    private static function hasSetup()
+    {
+        foreach (get_sites(['fields' => 'ids', 'number' => 0, 'network_id' => get_current_network_id()]) as $siteId) {
+            if (get_blog_option($siteId, '__fluent_security_db_version')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -81,7 +108,7 @@ class Activator
 
         global $wpdb;
 
-        $table = $wpdb->prefix . 'fls_login_hashes';
+        $table = Helper::tablePrefix() . 'fls_login_hashes';
 
         if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
             $suppress = $wpdb->suppress_errors(true);
@@ -257,7 +284,7 @@ class Activator
     {
         global $wpdb;
         $charsetCollate = $wpdb->get_charset_collate();
-        $table = $wpdb->prefix . 'fls_auth_logs';
+        $table = Helper::tablePrefix() . 'fls_auth_logs';
         if ($wpdb->get_var("SHOW TABLES LIKE '$table'") != $table) {
             $sql = "CREATE TABLE $table (
                 `id` BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
@@ -290,7 +317,7 @@ class Activator
         global $wpdb;
         $charsetCollate = $wpdb->get_charset_collate();
 
-        $table_name = $wpdb->prefix . 'fls_login_hashes';
+        $table_name = Helper::tablePrefix() . 'fls_login_hashes';
         if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
             $sql = "CREATE TABLE $table_name (
 				id BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
@@ -318,7 +345,7 @@ class Activator
 			) $charsetCollate;";
             dbDelta($sql);
         } else {
-            $table_name = $wpdb->prefix . 'fls_login_hashes';
+            $table_name = Helper::tablePrefix() . 'fls_login_hashes';
             if(!$wpdb->get_var( "SHOW COLUMNS FROM `{$table_name}` LIKE 'two_fa_code_hash';" )) {
                 $wpdb->query("ALTER TABLE {$table_name} CHANGE `two_fa_code` `two_fa_code_hash` VARCHAR(100) NULL DEFAULT '' AFTER `use_type`;");
             }

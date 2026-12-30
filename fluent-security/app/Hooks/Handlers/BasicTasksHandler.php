@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Services\AppPasswords;
 use FluentAuth\App\Services\IntegrityChecker\IntegrityHelper;
 use FluentAuth\App\Services\SystemEmailService;
 
@@ -12,6 +13,7 @@ class BasicTasksHandler
     {
         // Maybe Remove Application Password Login
         add_filter('wp_is_application_passwords_available', [$this, 'maybeDisableAppPassword']);
+        add_filter('wp_is_application_passwords_available_for_user', [$this, 'maybeDisableAppPasswordForUser'], 10, 2);
 
         // Disable xmlrpc
         add_filter('xmlrpc_enabled', [$this, 'maybeDisableXmlRpc']);
@@ -39,6 +41,10 @@ class BasicTasksHandler
          * Clean Up Old Logs
          */
         add_action('fluent_auth_daily_tasks', function () {
+            if (!Helper::ownsSharedData()) {
+                return;
+            }
+
             $this->maybeSendDigestEMail();
             \FluentAuth\App\Helpers\Helper::cleanUpLogs();
 
@@ -57,6 +63,10 @@ class BasicTasksHandler
          * empty - see RecoveryService::processQueue().
          */
         add_action('fluent_auth_recovery_resets', function () {
+            if (!Helper::ownsSharedData()) {
+                return;
+            }
+
             \FluentAuth\App\Services\Recovery\RecoveryService::processQueue();
         });
 
@@ -117,6 +127,10 @@ class BasicTasksHandler
 
         // Maybe send scan report
         add_action('fluent_auth_hourly_tasks', function () {
+            if (!Helper::ownsSharedData()) {
+                return;
+            }
+
             /*
              * A connection made against the previous alerts service is retired here rather
              * than left to be refused, so a site nobody has opened the admin of stops posting
@@ -139,6 +153,18 @@ class BasicTasksHandler
             return false;
         }
         return $status;
+    }
+
+    /**
+     * Core asks this at sign-in and before it shows the section on the profile screen.
+     *
+     * @param bool $status
+     * @param \WP_User $user
+     * @return bool
+     */
+    public function maybeDisableAppPasswordForUser($status, $user)
+    {
+        return $status && AppPasswords::isAllowedFor($user);
     }
 
     public function maybeDisableXmlRpc($status)
@@ -337,11 +363,11 @@ class BasicTasksHandler
 
     public function maybeAddAdminNotice()
     {
-        if (get_option('__fls_auth_settings') || !current_user_can('manage_options')) {
+        if (!Helper::ownsSharedData() || get_option('__fls_auth_settings') || !current_user_can('manage_options')) {
             return '';
         }
 
-        $url = admin_url('admin.php?page=fluent-auth#/settings');
+        $url = Helper::appUrl('/settings');
 
         ?>
         <div style="padding-bottom: 10px;" class="notice notice-warning">
@@ -378,7 +404,7 @@ class BasicTasksHandler
             return false;
         }
 
-        $adminEmail = str_replace('{admin_email}', get_bloginfo('admin_email'), $adminEmail);
+        $adminEmail = str_replace('{admin_email}', Helper::adminEmail(), $adminEmail);
         if (!$adminEmail) {
             return false;
         }

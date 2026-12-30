@@ -2,6 +2,8 @@
 
 namespace FluentAuth\App\Services\TwoFa;
 
+use FluentAuth\App\Helpers\Helper;
+
 /**
  * Every second factor a user holds, in one table.
  *
@@ -25,7 +27,8 @@ namespace FluentAuth\App\Services\TwoFa;
  *   totp      identifier = null, secret = the base32 shared secret, counter = the last
  *             time step spent. A setup that was started but never confirmed is the same
  *             row with status `pending`, which is what keeps an abandoned one from
- *             counting as an enrollment
+ *             counting as an enrollment. Its identifier says who was shown the secret:
+ *             a hash of the session or the login attempt
  *   recovery  identifier = the code's hash, one row per code, status `used` once spent
  *
  * Only the authenticator app's secret is ever encrypted, and only when the site has a key
@@ -47,6 +50,8 @@ class FactorStore
 
     const VERSION_OPTION = '__fls_auth_factors_db_version';
 
+    const NETWORK_VERSION_OPTION = '__fls_network_factors_db_version';
+
     const TYPE_PASSKEY = 'passkey';
 
     const TYPE_TOTP = 'totp';
@@ -60,13 +65,30 @@ class FactorStore
     const STATUS_USED = 'used';
 
     /**
+     * A network with one setup has a table of its own, so switching to it leaves the table
+     * of every site as it was, the main site's included.
+     *
+     * @return string without the prefix, as flsDb() takes it
+     */
+    public static function name()
+    {
+        return Helper::isNetworkMode() ? 'fls_network_factors' : 'fls_auth_factors';
+    }
+
+    /**
      * @return string
      */
     public static function table()
     {
-        global $wpdb;
+        return Helper::tablePrefix() . self::name();
+    }
 
-        return $wpdb->prefix . 'fls_auth_factors';
+    /**
+     * @return string
+     */
+    private static function versionOption()
+    {
+        return Helper::isNetworkMode() ? self::NETWORK_VERSION_OPTION : self::VERSION_OPTION;
     }
 
     /**
@@ -81,7 +103,7 @@ class FactorStore
      */
     public static function hasTable()
     {
-        if (get_option(self::VERSION_OPTION) !== self::DB_VERSION) {
+        if (get_option(self::versionOption()) !== self::DB_VERSION) {
             return false;
         }
 
@@ -136,8 +158,8 @@ class FactorStore
         /*
          * `identifier` is unique per type, which is what refuses a passkey credential
          * already registered to somebody else - WebAuthn section 7.1 step 20, enforced
-         * by the database rather than by a check that could race. An authenticator app
-         * has no such identifier and stores null; MySQL does not collide nulls, so any
+         * by the database rather than by a check that could race. A paired authenticator
+         * app has no such identifier and stores null; MySQL does not collide nulls, so any
          * number of them coexist.
          *
          * 180 characters of it are indexed so the key fits the length utf8mb4 allows on
@@ -167,7 +189,7 @@ class FactorStore
             return false;
         }
 
-        update_option(self::VERSION_OPTION, self::DB_VERSION, false);
+        update_option(self::versionOption(), self::DB_VERSION, false);
 
         /*
          * Recorded rather than left for the next hasTable() to rediscover: it has just
@@ -221,7 +243,7 @@ class FactorStore
             return [];
         }
 
-        $query = flsDb()->table('fls_auth_factors')->where('user_id', $userId);
+        $query = flsDb()->table(self::name())->where('user_id', $userId);
 
         if ($type !== null) {
             $query = $query->where('type', $type);
@@ -232,6 +254,29 @@ class FactorStore
         }
 
         return self::hydrate($query->orderBy('id', 'ASC')->get());
+    }
+
+    /**
+     * Every factor in force, whoever holds it, a page at a time.
+     *
+     * @param $afterId int
+     * @param $limit int
+     * @return array
+     */
+    public static function getActive($afterId, $limit)
+    {
+        if (!self::hasTable()) {
+            return [];
+        }
+
+        return self::hydrate(
+            flsDb()->table(self::name())
+                ->where('status', self::STATUS_ACTIVE)
+                ->where('id', '>', (int)$afterId)
+                ->orderBy('id', 'ASC')
+                ->limit((int)$limit)
+                ->get()
+        );
     }
 
     /**
@@ -328,7 +373,7 @@ class FactorStore
             return null;
         }
 
-        $row = flsDb()->table('fls_auth_factors')
+        $row = flsDb()->table(self::name())
             ->where('type', $type)
             ->where('identifier', $identifier)
             ->first();
@@ -347,7 +392,7 @@ class FactorStore
             return null;
         }
 
-        $row = flsDb()->table('fls_auth_factors')
+        $row = flsDb()->table(self::name())
             ->where('id', (int)$id)
             ->where('user_id', (int)$userId)
             ->first();
@@ -376,8 +421,8 @@ class FactorStore
             'counter'    => 0,
             'label'      => '',
             'meta'       => null,
-            'created_at' => current_time('mysql'),
-            'updated_at' => current_time('mysql')
+            'created_at' => Helper::currentTime('mysql'),
+            'updated_at' => Helper::currentTime('mysql')
         ], $data);
 
         if (is_array($row['meta'])) {
@@ -459,7 +504,7 @@ class FactorStore
          * other write rather than by whoever remembers.
          */
         if (isset($changes['secret']) && $changes['secret'] !== '') {
-            $existing = flsDb()->table('fls_auth_factors')->where('id', (int)$id)->first();
+            $existing = flsDb()->table(self::name())->where('id', (int)$id)->first();
 
             if ($existing && $existing->type === self::TYPE_TOTP) {
                 $protected = SecretCipher::protectForStorage((string)$changes['secret']);
@@ -473,9 +518,9 @@ class FactorStore
             }
         }
 
-        $changes['updated_at'] = current_time('mysql');
+        $changes['updated_at'] = Helper::currentTime('mysql');
 
-        flsDb()->table('fls_auth_factors')->where('id', (int)$id)->update($changes);
+        flsDb()->table(self::name())->where('id', (int)$id)->update($changes);
     }
 
     /**
@@ -505,10 +550,45 @@ class FactorStore
                 "UPDATE $table SET `status` = %s, `last_used_at` = %s, `updated_at` = %s
                  WHERE `id` = %d AND `status` = %s",
                 $to,
-                current_time('mysql'),
-                current_time('mysql'),
+                Helper::currentTime('mysql'),
+                Helper::currentTime('mysql'),
                 (int)$id,
                 $from
+            )
+        );
+
+        return $updated === 1;
+    }
+
+    /**
+     * Moves a row's counter forward, and says whether this caller is the one that moved it.
+     *
+     * Conditional for the same reason as transition(): two requests with the same code
+     * can both pass the check, and only one of them may spend it.
+     *
+     * @param $id int
+     * @param $counter int
+     * @return bool
+     */
+    public static function spendCounter($id, $counter)
+    {
+        global $wpdb;
+
+        if (!$id || !self::hasTable()) {
+            return false;
+        }
+
+        $table = self::table();
+
+        $updated = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE $table SET `counter` = %d, `last_used_at` = %s, `updated_at` = %s
+                 WHERE `id` = %d AND `counter` < %d",
+                (int)$counter,
+                Helper::currentTime('mysql'),
+                Helper::currentTime('mysql'),
+                (int)$id,
+                (int)$counter
             )
         );
 
@@ -522,7 +602,7 @@ class FactorStore
      */
     public static function touch($id, $counter = null)
     {
-        $changes = ['last_used_at' => current_time('mysql')];
+        $changes = ['last_used_at' => Helper::currentTime('mysql')];
 
         if ($counter !== null) {
             $changes['counter'] = (int)$counter;
@@ -550,7 +630,7 @@ class FactorStore
             return false;
         }
 
-        flsDb()->table('fls_auth_factors')
+        flsDb()->table(self::name())
             ->where('id', (int)$id)
             ->where('user_id', $userId)
             ->delete();
@@ -572,7 +652,7 @@ class FactorStore
             return;
         }
 
-        $query = flsDb()->table('fls_auth_factors')->where('user_id', $userId);
+        $query = flsDb()->table(self::name())->where('user_id', $userId);
 
         if ($type !== null) {
             $query = $query->where('type', $type);
@@ -609,7 +689,7 @@ class FactorStore
             return [];
         }
 
-        $query = flsDb()->table('fls_auth_factors')
+        $query = flsDb()->table(self::name())
             ->select('user_id')
             ->whereIn('type', (array)$types);
 

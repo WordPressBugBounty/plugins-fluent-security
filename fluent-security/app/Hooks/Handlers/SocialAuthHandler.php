@@ -3,6 +3,7 @@
 namespace FluentAuth\App\Hooks\Handlers;
 
 use FluentAuth\App\Helpers\Helper;
+use FluentAuth\App\Modules\Network\NetworkMode;
 use FluentAuth\App\Services\AuthService;
 use FluentAuth\App\Services\FacebookAuthService;
 use FluentAuth\App\Services\GithubAuthService;
@@ -30,6 +31,14 @@ class SocialAuthHandler
 
     public function maybeSocialAuth()
     {
+        $startingSite = AuthService::getStartingSiteUrl(wp_unslash($_GET));
+
+        if ($startingSite) {
+            // Another site of this network, which can be on a subdomain.
+            wp_redirect($startingSite); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+            exit();
+        }
+
         $provider = false;
         if (!empty($_GET['fs_auth'])) {
             $provider = sanitize_text_field($_GET['fs_auth']);
@@ -50,7 +59,7 @@ class SocialAuthHandler
             return false;
         }
 
-        if (isset($_GET['intent_redirect_to'])) {
+        if (isset($_GET['intent_redirect_to']) && is_string($_GET['intent_redirect_to'])) {
             $redirect = sanitize_url($_GET['intent_redirect_to']);
             // check if the url is valid
             if (filter_var($redirect, FILTER_VALIDATE_URL)) {
@@ -497,7 +506,7 @@ class SocialAuthHandler
 
         if ($this->redirectIntent) {
             $redirect_to = $this->redirectIntent;
-        } else if (isset($_REQUEST['redirect_to'])) {
+        } else if (isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to'])) {
             $redirect_to = $_REQUEST['redirect_to'];
         } else {
             $redirect_to = admin_url();
@@ -957,6 +966,10 @@ class SocialAuthHandler
 
     public function isEnabled($module = '')
     {
+        if (Helper::isNetworkMode() && !NetworkMode::sharesMainDomain(get_current_blog_id())) {
+            return false;
+        }
+
         $settings = Helper::getSocialAuthSettings('edit');
 
         if ($settings['enabled'] !== 'yes') {

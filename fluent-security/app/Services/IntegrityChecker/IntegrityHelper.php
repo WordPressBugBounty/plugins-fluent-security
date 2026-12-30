@@ -4,6 +4,7 @@ namespace FluentAuth\App\Services\IntegrityChecker;
 
 
 use FluentAuth\App\Helpers\Arr;
+use FluentAuth\App\Helpers\Helper;
 
 class IntegrityHelper
 {
@@ -339,8 +340,11 @@ class IntegrityHelper
      * The finding list is capped. A plugin whose folder has been emptied, or whose version
      * header no longer matches its contents, can report thousands of files at once, and none
      * of that belongs in an option row - past the cap the count is kept and the paths are not.
+     *
+     * When wordpress.org did not answer, what was found in this version before still stands,
+     * unless the caller has just replaced the files.
      */
-    public static function storeExtensionResult($result)
+    public static function storeExtensionResult($result, $isReplaced = false)
     {
         $maxFiles = apply_filters('fluent_auth/integrity_max_extension_findings', 300);
 
@@ -354,23 +358,31 @@ class IntegrityHelper
         }
 
         $results = self::getExtensionResults();
-        $results[self::getResultKey($result)] = $result;
+        $key = self::getResultKey($result);
+        $previous = isset($results[$key]) ? $results[$key] : [];
+
+        $hadFinding = !empty($previous['files']) || Arr::get($previous, 'reason') === 'version_not_published';
+
+        if (!$isReplaced && $hadFinding && Arr::get($result, 'reason') === 'download_failed'
+            && $previous['version'] === $result['version']) {
+            $result = array_merge($previous, ['checked_at' => $result['checked_at']]);
+        }
+
+        $results[$key] = $result;
 
         self::saveExtensionResults($results);
 
         /*
-         * Keep the site's stored verdict honest as the scan walks the list. A scan starts by
-         * resetting it to yes (see SecurityScanController::scanSite), so this only ever has to
-         * turn it off - and the dashboard widget, which reads the option directly, is then right
-         * without waiting for the browser to finish the walk.
+         * Keep the site's stored verdict honest as the scan walks the list. Set both ways: the
+         * old findings of a plugin further down the list turn it off, and checking that plugin
+         * again has to turn it back on.
          */
-        if (self::hasExtensionIssues()) {
-            $settings = self::getSettings();
+        $isOk = self::hasExtensionIssues() || self::getActiveCoreFindings() || self::getActiveCoreFolders() ? 'no' : 'yes';
+        $settings = self::getSettings();
 
-            if ($settings['is_ok'] !== 'no') {
-                $settings['is_ok'] = 'no';
-                self::saveSettings($settings);
-            }
+        if ($settings['is_ok'] !== $isOk) {
+            $settings['is_ok'] = $isOk;
+            self::saveSettings($settings);
         }
 
         return $result;
@@ -717,7 +729,7 @@ class IntegrityHelper
             'api_id'           => $settings['api_id'],
             'user_email'       => Arr::get($settings, 'account_email_id'),
             'site_url'         => site_url(),
-            'admin_url'        => admin_url('admin.php?page=fluent-auth#/'),
+            'admin_url'        => Helper::appUrl(),
             'site_title'       => get_bloginfo('name'),
             'php_version'      => PHP_VERSION,
             'wp_version'       => get_bloginfo('version'),

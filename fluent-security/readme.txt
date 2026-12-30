@@ -4,7 +4,7 @@ Tags: security, two factor authentication, limit login attempts, social login, l
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.3
-Stable tag: 3.2.2
+Stable tag: 3.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -282,7 +282,7 @@ Yes. FluentAuth works on the standard WordPress login, so it covers logins from 
 
 = Can I use it on a multisite install? =
 
-Yes. FluentAuth runs per site on a multisite install, and it is aware of multisite when it decides whether a user may sign in to a given site. There is no network wide settings screen, so each site is configured on its own.
+Yes. Activate FluentAuth for the whole network and the network admin sets the login security for every site in Network Admin. Each site keeps its own login forms, login page design and login redirects. If you used FluentAuth on your network before 3.3.0, every site keeps its own settings until you switch in Network Admin > FluentAuth. Active on only some sites, FluentAuth is set up on each site on its own.
 
 = What happens if I lock myself out? =
 
@@ -310,6 +310,35 @@ It is not a malware scanner. It tells you which files no longer match the offici
 13. Security Checklist With One-Click Fixes
 
 == Changelog ==
+
+= 3.3.2 - Date: Dec 30, 2026 =
+* New: Choose which user roles can use application passwords.
+* Improvement: The file scan no longer reports harmless files, such as readme files, empty index.php files and host files.
+* Fix: The file scan reported bundled themes as changed when they were the copy that comes with WordPress.
+* Fix: The scan status could stay red after a scan that found nothing.
+* Fix: Refusing a sign-in with an application password could use up the server's memory.
+* Fix: On networks with one setup, a wrong application password on a subsite was counted twice.
+* Fix: The selected option was hard to read in dark mode on some settings.
+* Fix: Role names in the settings are now translated.
+
+= 3.3.1 - Date: Dec 30, 2026 =
+* Fix: On networks with one setup, social login now works only on the main site's domain and its subdomains.
+* Fix: Network sites with a different domain send magic login links only to their own users, and never to network admins.
+
+= 3.3.0 - Date: Dec 30, 2026 =
+* New: On multisite, network admins can use one login security setup for the whole network. Passkeys, recovery codes and the authenticator app each person used last are kept.
+* New: With one setup, a passkey works on the main site and on every site below its domain.
+* New: With one setup, social login needs only one callback address for all sites.
+* Improvement: The 2FA enrollment list shows everybody who must use 2FA.
+* Improvement: Google One Tap only accepts logins that start on your own site.
+* Improvement: An authenticator code works for one login only, even if two arrive at the same moment.
+* Improvement: An unfinished authenticator app setup now belongs to the login that started it.
+* Fix: After a login, the page loads again when the address has a "#". Before, the login form could stay on the screen.
+* Fix: Login forms and login redirects now cover a few cases they missed.
+* Fix: The first save of the email template design keeps every field.
+* Fix: New user emails are sent when the site name or a user's name has a percent sign.
+* Change: On multisite, only network admins can use the file scan, Been Hacked? and System Emails.
+* Change: Removed the warning about the server's PHP version.
 
 = 3.2.2 - Date: Dec 26, 2026 =
 * Improvement: Tested up to WordPress 7.2.
@@ -510,6 +539,9 @@ It is not a malware scanner. It tells you which files no longer match the offici
 * Initial Release
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+Multisite networks can now use one login security setup for all sites. This version also has login fixes. We recommend updating soon.
 
 = 3.2.2 =
 Tested up to WordPress 7.2. If you use 3.2.0 or older, we recommend updating soon.

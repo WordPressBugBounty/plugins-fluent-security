@@ -3,11 +3,6 @@ defined('ABSPATH') || exit;
 
 $router = new \FluentAuth\App\Services\Router('fluent-auth');
 
-function fluent_auth_public_route_permission($request)
-{
-    return true;
-}
-
 $appPermission = \FluentAuth\App\Helpers\Helper::getAppPermission();
 
 if(!$appPermission) {
@@ -16,15 +11,21 @@ if(!$appPermission) {
 
 $permissions = [$appPermission];
 
+/* For the login forms, their design and the redirects, which each site keeps for itself. */
+$sitePermissions = [\FluentAuth\App\Helpers\Helper::getSitePermission() ?: 'manage_options'];
+
 /* For the endpoints that read or change other people's accounts - see two-fa/users below. */
-$userPermissions = ['list_users'];
+$userPermissions = [\FluentAuth\App\Helpers\Helper::sharedCapability('list_users')];
 
 /*
  * For the endpoints that act on what every site in a network shares: wp-config.php, core,
  * plugin and theme files, and every user's sessions. A subsite administrator holds
  * manage_options on their own site and must not reach those.
+ *
+ * Email templates are here because they carry reset links and login codes for any account
+ * in the network.
  */
-$networkPermissions = is_multisite() ? ['manage_network_options'] : $permissions;
+$networkPermissions = is_multisite() ? [\FluentAuth\App\Helpers\Helper::sharedCapability('manage_network_options')] : $permissions;
 
 $router->get('settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'getSettings'], $permissions)
     ->post('settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'updateSettings'], $permissions)
@@ -95,11 +96,11 @@ $router->get('settings', ['\FluentAuth\App\Http\Controllers\SettingsController',
     ->post('security-findings/fix', ['\FluentAuth\App\Http\Controllers\SecurityFindingsController', 'fix'], $permissions)
     ->post('security-findings/accept', ['\FluentAuth\App\Http\Controllers\SecurityFindingsController', 'accept'], $permissions)
     ->post('security-findings/unaccept', ['\FluentAuth\App\Http\Controllers\SecurityFindingsController', 'unaccept'], $permissions)
-    ->get('baseline', ['\FluentAuth\App\Http\Controllers\BaselineController', 'getBaseline'], $permissions)
-    ->post('baseline/snapshot', ['\FluentAuth\App\Http\Controllers\BaselineController', 'takeSnapshot'], $permissions)
-    ->post('baseline/compare', ['\FluentAuth\App\Http\Controllers\BaselineController', 'compare'], $permissions)
-    ->post('baseline/clear', ['\FluentAuth\App\Http\Controllers\BaselineController', 'clear'], $permissions)
-    ->get('recovery', ['\FluentAuth\App\Http\Controllers\RecoveryController', 'getRecovery'], $permissions)
+    ->get('baseline', ['\FluentAuth\App\Http\Controllers\BaselineController', 'getBaseline'], $networkPermissions)
+    ->post('baseline/snapshot', ['\FluentAuth\App\Http\Controllers\BaselineController', 'takeSnapshot'], $networkPermissions)
+    ->post('baseline/compare', ['\FluentAuth\App\Http\Controllers\BaselineController', 'compare'], $networkPermissions)
+    ->post('baseline/clear', ['\FluentAuth\App\Http\Controllers\BaselineController', 'clear'], $networkPermissions)
+    ->get('recovery', ['\FluentAuth\App\Http\Controllers\RecoveryController', 'getRecovery'], $networkPermissions)
     ->post('recovery/secure-now', ['\FluentAuth\App\Http\Controllers\RecoveryController', 'secureNow'], $networkPermissions)
     ->post('recovery/password-resets', ['\FluentAuth\App\Http\Controllers\RecoveryController', 'passwordResets'], $networkPermissions)
     ->post('recovery/reinstall-core', ['\FluentAuth\App\Http\Controllers\RecoveryController', 'reinstallCore'], $networkPermissions)
@@ -113,35 +114,35 @@ $router->get('settings', ['\FluentAuth\App\Http\Controllers\SettingsController',
     ->post('truncate-auth-logs', ['\FluentAuth\App\Http\Controllers\LogsController', 'deleteAllLog'], $permissions)
     ->get('social-auth-settings', ['\FluentAuth\App\Http\Controllers\SocialAuthApiController', 'getSettings'], $permissions)
     ->post('social-auth-settings', ['\FluentAuth\App\Http\Controllers\SocialAuthApiController', 'saveSettings'], $permissions)
-    ->get('auth-forms-settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'getAuthFormSettings'], $permissions)
-    ->post('auth-forms-settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'saveAuthFormSettings'], $permissions)
+    ->get('auth-forms-settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'getAuthFormSettings'], $sitePermissions)
+    ->post('auth-forms-settings', ['\FluentAuth\App\Http\Controllers\SettingsController', 'saveAuthFormSettings'], $sitePermissions)
     ->get('wp-default-emails', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'getEmails'], $permissions)
     ->get('wp-default-emails/find-email', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'findEmail'], $permissions)
     ->post('wp-default-emails/preview', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'previewEmail'], $permissions)
     ->get('wp-default-emails/template-settings', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'getTemplateSettings'], $permissions)
-    ->post('wp-default-emails/save-template-settings', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'saveTemplateSettings'], $permissions)
-    ->post('wp-default-emails/save-email-settings', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'saveEmailSettings'], $permissions)
-    ->get('security-scan-settings', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getSettings'], $permissions)
-    ->post('security-scan-settings/register', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'registerSite'], $permissions)
-    ->get('security-scan-settings/scan', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'scanSite'], $permissions)
-    ->get('security-scan-settings/scan/targets', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getScanTargets'], $permissions)
-    ->post('security-scan-settings/scan/extension', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'scanExtension'], $permissions)
-    ->post('security-scan-settings/scan/report', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'reportScan'], $permissions)
-    ->post('security-scan-settings/scan/toggle-ignore', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'toggleIgnore'], $permissions)
-    ->get('security-scan-settings/mu-plugins', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getMuPlugins'], $permissions)
-    ->post('security-scan-settings/mu-plugins/baseline', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'baselineMuPlugins'], $permissions)
+    ->post('wp-default-emails/save-template-settings', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'saveTemplateSettings'], $networkPermissions)
+    ->post('wp-default-emails/save-email-settings', ['\FluentAuth\App\Http\Controllers\SystemEmailsController', 'saveEmailSettings'], $networkPermissions)
+    ->get('security-scan-settings', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getSettings'], $networkPermissions)
+    ->post('security-scan-settings/register', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'registerSite'], $networkPermissions)
+    ->get('security-scan-settings/scan', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'scanSite'], $networkPermissions)
+    ->get('security-scan-settings/scan/targets', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getScanTargets'], $networkPermissions)
+    ->post('security-scan-settings/scan/extension', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'scanExtension'], $networkPermissions)
+    ->post('security-scan-settings/scan/report', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'reportScan'], $networkPermissions)
+    ->post('security-scan-settings/scan/toggle-ignore', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'toggleIgnore'], $networkPermissions)
+    ->get('security-scan-settings/mu-plugins', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'getMuPlugins'], $networkPermissions)
+    ->post('security-scan-settings/mu-plugins/baseline', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'baselineMuPlugins'], $networkPermissions)
     ->get('security-scan-settings/scan/view-file', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'viewFileDiff'], $networkPermissions)
     ->post('security-scan-settings/scan/restore-file', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'restoreFile'], $networkPermissions)
     ->post('security-scan-settings/scan/delete-file', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'deleteFile'], $networkPermissions)
-    ->post('security-scan-settings/scan/update-schedule-scan', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'updateScheduleScan'], $permissions)
-    ->post('security-scan-settings/scan/reset-api', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resetApi'], $permissions)
-    ->post('security-scan-settings/scan/resume-reporting', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resumeReporting'], $permissions)
-    ->post('security-scan-settings/scan/reset-ignores', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resetIgnores'], $permissions)
-    ->get('auth-customizer', ['\FluentAuth\App\Http\Controllers\SettingsController', 'getAuthCustomizerSetting'], $permissions)
-    ->post('auth-customizer', ['\FluentAuth\App\Http\Controllers\SettingsController', 'saveAuthCustomizerSetting'], $permissions)
-    ->post('upload-image', ['\FluentAuth\App\Http\Controllers\SettingsController', 'uploadImage'], $permissions)
+    ->post('security-scan-settings/scan/update-schedule-scan', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'updateScheduleScan'], $networkPermissions)
+    ->post('security-scan-settings/scan/reset-api', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resetApi'], $networkPermissions)
+    ->post('security-scan-settings/scan/resume-reporting', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resumeReporting'], $networkPermissions)
+    ->post('security-scan-settings/scan/reset-ignores', ['\FluentAuth\App\Http\Controllers\SecurityScanController', 'resetIgnores'], $networkPermissions)
+    ->get('auth-customizer', ['\FluentAuth\App\Http\Controllers\SettingsController', 'getAuthCustomizerSetting'], $sitePermissions)
+    ->post('auth-customizer', ['\FluentAuth\App\Http\Controllers\SettingsController', 'saveAuthCustomizerSetting'], $sitePermissions)
+    ->post('upload-image', ['\FluentAuth\App\Http\Controllers\SettingsController', 'uploadImage'], $sitePermissions)
     ->post('child-sites',['\FluentAuth\App\Http\Controllers\SettingsController', 'saveChildSite'], $permissions)
     ->get('child-sites',['\FluentAuth\App\Http\Controllers\SettingsController', 'getChildSites'], $permissions)
-    ->post('child-sites/validate-token', ['\FluentAuth\App\Http\Controllers\SettingsController', 'validateChildSiteToken'], 'fluent_auth_public_route_permission')
+    ->post('child-sites/validate-token', ['\FluentAuth\App\Http\Controllers\SettingsController', 'validateChildSiteToken'], '__return_true')
     ->post('install-plugin', ['\FluentAuth\App\Http\Controllers\SettingsController', 'installPlugin'], $permissions);
 
